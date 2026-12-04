@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>try{var t=localStorage.getItem('shelem-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>:root{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}img{max-width:100%}</style>
 <title>Shelem Score Pad · دفترچه شلم</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,12 +30,15 @@ button,input,select{font:inherit;color:inherit}
 .g{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1180px;margin:0 auto}
 .felt{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23ffffff' fill-opacity='.05' font-family='serif' font-size='26'%3E%3Ctext x='8' y='34'%3E%E2%99%A0%3C/text%3E%3Ctext x='68' y='34'%3E%E2%99%A5%3C/text%3E%3Ctext x='38' y='94'%3E%E2%99%A6%3C/text%3E%3Ctext x='98' y='94'%3E%E2%99%A3%3C/text%3E%3C/g%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 0%,var(--felt),var(--felt2));color:#f3f7f4;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:24px;border-bottom:6px solid #6b4423}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top h1 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{flex:0 0 auto}
 h1{font-size:30px;line-height:1.1;margin:0;font-weight:900;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
 h1 span{display:inline-grid;place-items:center;width:38px;height:50px;background:#fff;color:var(--red);border-radius:6px;font-size:24px;transform:rotate(-8deg);box-shadow:0 2px 0 rgb(0 0 0/.25)}
-.hdr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.lang{border:1.5px solid rgb(255 255 255/.35);background:none;color:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-weight:700;cursor:pointer}
-.tabs{display:flex;gap:4px;background:rgb(0 0 0/.25);border-radius:12px;padding:4px}
+.tools{display:flex;gap:8px;align-items:center}
+.ib{border:1.5px solid rgb(255 255 255/.35);background:none;color:#fff;border-radius:10px;min-width:44px;min-height:40px;padding:0 12px;font-weight:700;cursor:pointer;font-size:16px}
+.ib:hover{background:rgb(255 255 255/.1)}
+.tabs{display:inline-flex;gap:4px;background:rgb(0 0 0/.25);border-radius:12px;padding:4px;margin-top:14px}
 .tabs button{border:0;background:none;color:#e6f0ea;padding:8px 14px;border-radius:9px;cursor:pointer;min-height:40px}
 .tabs button[aria-pressed=true]{background:#fff;color:#0b4a30;font-weight:700}
 .board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:20px}
@@ -64,14 +68,8 @@ h1 span{display:inline-grid;place-items:center;width:38px;height:50px;background
 @media(min-width:900px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.formbox{position:sticky;top:12px}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 h2{font-size:20px;margin:0 0 12px;font-weight:900}
-.names summary{cursor:pointer;font-weight:900;font-size:18px;list-style:none;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px}
-.names summary>span{white-space:nowrap}
-.names summary small{flex:1 1 180px}
-.names summary::-webkit-details-marker{display:none}
-.names summary small{font-weight:500;font-size:13px;color:var(--muted)}
-.names summary::after{content:"▾";color:var(--muted)}
-.names[open] summary::after{content:"▴"}
 .ngrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px}
+.nt{padding:16px!important}
 .nt{border-radius:14px;padding:12px;background:var(--soft);border-top:4px solid var(--red)}
 .nt.b{border-top-color:var(--blk)}
 .nt label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
@@ -138,7 +136,7 @@ tr.endrow td{border-bottom:2px solid var(--gold)}
 .mbox .note{color:#cfe0d6}
 .mbox textarea{width:100%;min-height:150px;margin-top:10px;border-radius:12px;border:0;padding:10px;font:14px/1.6 Vazirmatn,Tahoma,sans-serif;}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);background:#14211a;color:#fff;padding:10px 18px;border-radius:24px;font-size:14px;z-index:60;box-shadow:0 6px 20px rgb(0 0 0/.3);max-width:calc(100% - 32px)}
-@media(max-width:600px){.row2,.ngrid{grid-template-columns:minmax(0,1fr)}.meta{flex-direction:column;gap:0;font-size:12px}h1{font-size:24px}h1 span{width:32px;height:42px;font-size:20px}.tabs button{padding:8px 10px}td,th{padding:7px 4px;font-size:13px}.pc{padding:12px 12px 14px}.tname{font-size:15px}.pip{font-size:18px}}
+@media(max-width:600px){.row2,.ngrid{grid-template-columns:minmax(0,1fr)}.meta{flex-direction:column;gap:0;font-size:12px}h1{font-size:22px;min-width:0}h1 span{width:32px;height:42px;font-size:20px}.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.tabs button{padding:8px 4px;font-size:14px}td,th{padding:7px 4px;font-size:13px}.pc{padding:12px 12px 14px}.tname{font-size:15px}.pip{font-size:18px}}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .35s}}
 </style>
 </head>
@@ -149,14 +147,13 @@ tr.endrow td{border-bottom:2px solid var(--gold)}
   <div class="wrap">
     <div class="top">
       <h1><span aria-hidden="true">♥</span><b data-i="title">دفترچه شلم</b></h1>
-      <div class="hdr">
-        <div class="tabs" role="tablist">
-          <button data-tab="game" aria-pressed="true" data-i="tabGame">بازی</button>
-          <button data-tab="rules" aria-pressed="false" data-i="tabRules">قوانین</button>
-          <button data-tab="hist" aria-pressed="false" data-i="tabHist">بازی‌های قبلی</button>
-        </div>
-        <button class="lang" id="lang">EN</button>
-      </div>
+      <div class="tools"><button class="ib" id="theme">☾</button><button class="ib" id="lang">EN</button></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button data-tab="game" aria-pressed="true" data-i="tabGame">بازی</button>
+      <button data-tab="teams" aria-pressed="false" data-i="tabTeams">تیم‌ها</button>
+      <button data-tab="rules" aria-pressed="false" data-i="tabRules">قوانین</button>
+      <button data-tab="hist" aria-pressed="false" data-i="tabHist">سابقه</button>
     </div>
     <div class="board" id="board"></div>
     <div class="strip" id="strip"></div>
@@ -167,10 +164,6 @@ tr.endrow td{border-bottom:2px solid var(--gold)}
 <div class="main g">
   <div class="wrap">
     <section id="v-game">
-      <details class="panel names" id="names">
-        <summary><span data-i="teams">تیم‌ها و بازیکن‌ها</span><small id="namesum"></small></summary>
-        <div class="ngrid" id="ngrid"></div>
-      </details>
       <div class="cols">
         <div class="formbox panel" id="formbox">
           <h2 id="ftitle"></h2>
@@ -194,6 +187,12 @@ tr.endrow td{border-bottom:2px solid var(--gold)}
           <div class="foot" id="foot"></div>
         </div>
       </div>
+    </section>
+
+    <section id="v-teams" hidden>
+      <h2 data-i="teams">تیم‌ها و بازیکن‌ها</h2>
+      <p class="note" style="margin-top:0" data-i="namesHint"></p>
+      <div class="ngrid" id="ngrid"></div>
     </section>
 
     <section id="v-rules" hidden>
@@ -228,7 +227,7 @@ tr.endrow td{border-bottom:2px solid var(--gold)}
 <script>
 {
 const I={
-fa:{title:'دفترچه شلم',tabGame:'بازی',tabRules:'قوانین',tabHist:'بازی‌های قبلی',other:'EN',teams:'تیم‌ها و بازیکن‌ها',namesHint:'اسم تیم‌ها و بازیکن‌ها رو اینجا بنویس',teamDef:['تیم ما','تیم حریف'],teamN:['♥ تیم اول','♠ تیم دوم'],p:['بازیکن اول','بازیکن دوم'],name:'اسم',and:' و ',comma:'، ',
+fa:{title:'دفترچه شلم',tabGame:'بازی',tabRules:'قوانین',tabHist:'سابقه',tabTeams:'تیم‌ها',other:'EN',dark:'حالت تیره',light:'حالت روشن',teams:'تیم‌ها و بازیکن‌ها',namesHint:'اسم هر تیم و دو بازیکنش رو بنویس. اگه اسم بازیکن‌ها رو بنویسی، موقع ثبت هر دست می‌تونی بزنی کی حاکم شد و توی کارنامه آمار هر نفر میاد.',teamDef:['تیم ما','تیم حریف'],teamN:['♥ تیم اول','♠ تیم دوم'],p:['بازیکن اول','بازیکن دوم'],name:'اسم',and:' و ',comma:'، ',
  hand:n=>'دست '+n,editHand:n=>'ویرایش دست '+n,whoTeam:'حاکم کدوم تیمه؟',whoP:'کی حاکم شد؟',bidQ:'حاکم چند خوند؟',normal:'عدد معمولی',sh1:'شلم',sh2:'دوبل شلم',oppQ:'تیم حریف چند گرفت؟',hkGot:'پس تیم حاکم گرفت',save:'ثبت دست',saveEdit:'ذخیرهٔ ویرایش',cancel:'انصراف',sheet:'برگهٔ امتیاز',
  th:['#','حاکم','خوند','گرفت'],empty:'هنوز دستی ثبت نشده. اولین دست رو از فرم ثبت کن.',undo:'پاک کردن دست آخر',report:'کارنامه',newGame:'بازی جدید',undoQ:'دست آخر پاک بشه؟',yesDel:'آره، پاک کن',no:'نه',newQ:'بازی فعلی بره توی سابقه و یه بازی جدید شروع بشه؟',yes:'آره',
  rulesH:'قوانین امتیازدهی',rulesNote:'هر چیزی رو اینجا عوض کنی، همهٔ دست‌های بازیِ فعلی دوباره با قانون جدید حساب می‌شن.',reset:'برگشت به قوانین پیش‌فرض',histEmpty:'هنوز بازیِ قبلی‌ای نیست. وقتی «بازی جدید» بزنی، بازیِ فعلی اینجا میاد.',
@@ -242,7 +241,7 @@ fa:{title:'دفترچه شلم',tabGame:'بازی',tabRules:'قوانین',tabHi
  histLine:(n,d,w)=>`${n} دست · ${d} · ${w}`,unfinished:'نیمه‌کاره',
  rTitle:'کارنامهٔ بازی شلم',rUnf:'بازی هنوز تموم نشده',rTrend:'روند امتیاز',rPl:(h,m)=>` · ${h} بار حاکم، ${m} آورد`,rTeam:(h,m,f)=>`${h} بار حاکم · ${m} آورد · ${f} کم آورد`,rHands:'تعداد دست',rBest:'بهترین دست',rWorst:'بدترین دست',rSh:'شلم آورده',rMax:'بالاترین خوندن',rFoot:'دفترچه شلم',rDead:n=>` · ${n} بار مرده‌خوری نداشت`,rN:n=>n+' دست',
  rules:(s,O,D,sg)=>[`جمع امتیاز هر دست ${D(s.handTotal)} است؛ خوندن از ${D(s.minBid)} شروع می‌شه و ${D(s.bidStep)} تا ${D(s.bidStep)} تا بالا می‌ره.`,`حاکم اگه خونده‌اش رو بیاره: ${O('madeScore')}.`,`حاکم اگه کم بیاره: منفیِ عددی که خونده${s.doubleIf==='none'?'.':s.doubleIf==='always'?'، دو برابر.':'؛ دو برابر '+O('doubleIf')+'.'}`,`شلم نخونده ولی همهٔ امتیازها رو گرفت: ${O('allPoints')}. شلم: ${sg(s.shelemValue)} اگه همهٔ دست‌ها رو بگیره، ${sg(-s.shelemValue)} اگه حتی یه دست نگیره. دوبل شلم: ${sg(s.dblShelemValue)} یا ${sg(-s.dblShelemValue)}.`,`تیم حریف امتیازی که گرفته رو می‌بره: ${O('oppGets')}.`,s.noDead?`مرده‌خوری نداره: تیمی که به ${D(s.noDeadAt)} یا بیشتر رسیده، وقتی حاکم نیست هر چی بگیره براش حساب نمی‌شه.`:'مرده‌خوری: خاموش.',`پایان بازی: `+([s.endTotal&&'رسیدن به '+D(s.target)+' = برد',s.endNeg&&'رسیدن به منفی '+D(s.target)+' = باخت',s.endDiff&&D(s.diff)+' امتیاز عقب افتادن = باخت'].filter(Boolean).join('، ')||'خاموش')+'.']},
-en:{title:'Shelem Score Pad',tabGame:'Game',tabRules:'Rules',tabHist:'Past games',other:'فا',teams:'Teams & players',namesHint:'Add team and player names here',teamDef:['Us','Them'],teamN:['♥ Team one','♠ Team two'],p:['Player one','Player two'],name:'Name',and:' & ',comma:', ',
+en:{title:'Shelem Score Pad',tabGame:'Game',tabRules:'Rules',tabHist:'History',tabTeams:'Teams',other:'فا',dark:'Dark mode',light:'Light mode',teams:'Teams & players',namesHint:'Name each team and its two players. With player names set, you can mark who was the bidder on each hand, and the report shows stats per player.',teamDef:['Us','Them'],teamN:['♥ Team one','♠ Team two'],p:['Player one','Player two'],name:'Name',and:' & ',comma:', ',
  hand:n=>'Hand '+n,editHand:n=>'Edit hand '+n,whoTeam:'Which team won the bid (Hakem)?',whoP:'Who was Hakem?',bidQ:'How much did they bid?',normal:'Normal bid',sh1:'Shelem',sh2:'Double Shelem',oppQ:'Points the other team took',hkGot:'So the bidding team took',save:'Add hand',saveEdit:'Save changes',cancel:'Cancel',sheet:'Score sheet',
  th:['#','Bidder','Bid','Took'],empty:'No hands yet. Add the first one with the form.',undo:'Delete last hand',report:'Report',newGame:'New game',undoQ:'Delete the last hand?',yesDel:'Yes, delete',no:'No',newQ:'Move this game to history and start a new one?',yes:'Yes',
  rulesH:'Scoring rules',rulesNote:'Change anything here and every hand of the current game is recalculated with the new rules.',reset:'Reset to default rules',histEmpty:'No past games yet. When you tap “New game”, the current game moves here.',
@@ -345,7 +344,7 @@ function applyLang(){
 }
 function render(){
   const s=S.settings,g=S.game,R=run(g,s),X=L();
-  ['game','rules','hist'].forEach(t=>{$('v-'+t).hidden=F.tab!==t;document.querySelector('[data-tab='+t+']').setAttribute('aria-pressed',F.tab===t)});
+  ['game','teams','rules','hist'].forEach(t=>{$('v-'+t).hidden=F.tab!==t;document.querySelector('[data-tab='+t+']').setAttribute('aria-pressed',F.tab===t)});
   $('board').innerHTML=[0,1].map(i=>{const v=R.tot[i],p=Math.min(100,Math.abs(v)/s.target*100),pl=plist(g,i),nd=s.noDead&&s.noDeadAt<s.target?s.noDeadAt/s.target*100:null;
     return `<div class="pc ${i?'b':'a'} ${R.end&&R.end.w===i?'win':''}">${R.end&&R.end.w===i?`<span class="wtag">${X.win}</span>`:''}<span class="pip t">${i?'♠':'♥'}</span>
     <div class="tname">${esc(tname(g,i))}</div><div class="pl">${pl.length?esc(pl.join(X.and)):'&nbsp;'}</div>
@@ -358,11 +357,8 @@ function render(){
   renderNames();renderForm(R);renderSheet(R);renderRules();renderHist();
 }
 
-let namesInit=false;
 function renderNames(force){
-  const g=S.game,el=$('names'),X=L(),any=plist(g,0).length+plist(g,1).length;
-  if(!namesInit){el.open=!any&&!g.hands.length;namesInit=true}
-  $('namesum').textContent=any?[0,1].map(i=>tname(g,i)+(plist(g,i).length?' ('+plist(g,i).join(X.comma)+')':'')).join(' · '):X.namesHint;
+  const g=S.game,X=L();
   if(!force&&$('ngrid').contains(document.activeElement))return;
   $('ngrid').innerHTML=[0,1].map(i=>`<div class="nt ${i?'b':''}"><label for="nt${i}">${X.teamN[i]}</label><input class="big" id="nt${i}" value="${esc(g.teams[i]||'')}" placeholder="${esc(X.teamDef[i])}" maxlength="24">
    ${[0,1].map(j=>`<label for="np${i}${j}">${X.p[j]}</label><input id="np${i}${j}" value="${esc(pname(g,i,j))}" placeholder="${X.name}" maxlength="20">`).join('')}</div>`).join('');
@@ -528,11 +524,16 @@ $('sh').querySelectorAll('button').forEach(b=>b.onclick=()=>{F.shelem=+b.dataset
 $('save').onclick=()=>{const h=formHand();if(F.edit!==null)S.game.hands[F.edit]=h;else S.game.hands.push(h);const was=F.edit===null;F.edit=null;F.shelem=0;F.p=null;save();render();if(was&&run(S.game,S.settings).end)setTimeout(()=>openReport(curGame()),300)};
 $('cancel').onclick=()=>{F.edit=null;F.shelem=0;F.p=null;render()};
 $('reset').onclick=()=>{S.settings={...DEF};save();render()};
-$('lang').onclick=()=>{lang=lang==='fa'?'en':'fa';try{localStorage.setItem('shelem-lang',lang)}catch(e){}applyLang();renderNames(true);render();if(repG&&!$('modal').hidden)openReport(repG)};
+let theme=null;try{const t=localStorage.getItem('shelem-theme');if(t==='dark'||t==='light')theme=t}catch(e){}
+const effTheme=()=>theme||document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+function applyTheme(){if(theme)document.documentElement.setAttribute('data-theme',theme);const dk=effTheme()==='dark',b=$('theme');b.textContent=dk?'☀':'☾';b.title=b.ariaLabel=dk?L().light:L().dark;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?'#0a3a27':'#0f5c3c'}
+$('theme').onclick=()=>{theme=effTheme()==='dark'?'light':'dark';try{localStorage.setItem('shelem-theme',theme)}catch(e){}applyTheme()};
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!theme)applyTheme()})}catch(e){}
+$('lang').onclick=()=>{lang=lang==='fa'?'en':'fa';try{localStorage.setItem('shelem-lang',lang)}catch(e){}applyLang();applyTheme();renderNames(true);render();if(repG&&!$('modal').hidden)openReport(repG)};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{F.tab=b.dataset.tab;F.confirm=null;render()});
 
 window.claude?.hot?.snapshot?.(()=>({S,F,lang}));
-const start=d=>{if(d&&d.S&&d.S.game){S=d.S;fix();F={...F,...d.F,confirm:null};if(d.lang)lang=d.lang}applyLang();render();connect()};
+const start=d=>{if(d&&d.S&&d.S.game){S=d.S;fix();F={...F,...d.F,confirm:null};if(d.lang)lang=d.lang}applyLang();applyTheme();render();connect()};
 async function connect(){
   try{
     if(!window.claude?.use)return;

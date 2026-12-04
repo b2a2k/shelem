@@ -21,7 +21,8 @@ Sources: [Wikipedia: Shelem](https://en.wikipedia.org/wiki/Shelem) · [Pagat: Ca
 
 - Enter each hand quickly. Type the points the *other* team took (they usually have fewer cards to count), and the app works out the rest.
 - Shelem and Double Shelem.
-- Team names and player names. You can record which player was the bidder.
+- Team names and player names on their own **Teams** tab. You can record which player was the bidder.
+- **Light and dark mode** (☾ / ☀ button), plus an **English / فارسی** switch.
 - Automatic end of game, with the winner highlighted.
 - Edit or delete any hand. Changing a rule recalculates the whole game.
 - **Game report image.** At the end of a game you get a report card picture with a **Share** button that opens your phone's share menu (WhatsApp, Telegram, etc.).
