@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Score pad for Shelem, the Persian trick-taking card game. دفترچهٔ امتیاز بازی شلم.">
+<meta name="theme-color" content="#0f5c3c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>:root{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}img{max-width:100%}</style>
+<title>Shelem Score Pad · دفترچه شلم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a card-table score pad for friends
+   IDEA the green felt card table: each team is a big playing card, the score sheet is the paper beside it
+   PICTURE two playing cards with corner pips, team and player names and huge totals, a race bar toward the target
+   COLOUR felt green with faint suit pattern, card white, heart red for team one, spade ink for team two, gold for the winner
+   TYPE Vazirmatn 900 for numbers and titles, Vazirmatn 400/500 for text
+   LAYOUT phone: felt band with both cards side by side, names, hand entry, sheet; laptop: form and sheet side by side */
+:root{color-scheme:light dark;--felt:light-dark(#0f5c3c,#0a3a27);--felt2:light-dark(#093f29,#05241a);--paper:light-dark(#f7f4ea,#0f1713);--card:light-dark(#ffffff,#18231d);--ink:light-dark(#14211a,#e8efe9);--muted:light-dark(#5d6d64,#9db1a5);--line:light-dark(#e2ded0,#2b3b32);--red:light-dark(#c8102e,#ff6479);--blk:light-dark(#1d2a24,#d5e4db);--gold:#e9b730;--soft:light-dark(#f1eee3,#16211b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 Vazirmatn,Tahoma,system-ui,sans-serif;overflow-x:clip;margin:0}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.g{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.felt{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23ffffff' fill-opacity='.05' font-family='serif' font-size='26'%3E%3Ctext x='8' y='34'%3E%E2%99%A0%3C/text%3E%3Ctext x='68' y='34'%3E%E2%99%A5%3C/text%3E%3Ctext x='38' y='94'%3E%E2%99%A6%3C/text%3E%3Ctext x='98' y='94'%3E%E2%99%A3%3C/text%3E%3C/g%3E%3C/svg%3E"),radial-gradient(120% 90% at 50% 0%,var(--felt),var(--felt2));color:#f3f7f4;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:24px;border-bottom:6px solid #6b4423}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:30px;line-height:1.1;margin:0;font-weight:900;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+h1 span{display:inline-grid;place-items:center;width:38px;height:50px;background:#fff;color:var(--red);border-radius:6px;font-size:24px;transform:rotate(-8deg);box-shadow:0 2px 0 rgb(0 0 0/.25)}
+.hdr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lang{border:1.5px solid rgb(255 255 255/.35);background:none;color:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-weight:700;cursor:pointer}
+.tabs{display:flex;gap:4px;background:rgb(0 0 0/.25);border-radius:12px;padding:4px}
+.tabs button{border:0;background:none;color:#e6f0ea;padding:8px 14px;border-radius:9px;cursor:pointer;min-height:40px}
+.tabs button[aria-pressed=true]{background:#fff;color:#0b4a30;font-weight:700}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:20px}
+.pc{background:var(--card);color:var(--ink);border-radius:18px;padding:14px 18px 16px;position:relative;box-shadow:0 3px 0 rgb(0 0 0/.25),0 10px 24px rgb(0 0 0/.18);border:3px solid transparent}
+.pc.win{border-color:var(--gold)}
+.pip{position:absolute;font-size:22px;line-height:1;text-align:center;font-weight:900}
+.pip.t{top:10px;inset-inline-end:14px}
+.pc.a .pip,.pc.a .tot{color:var(--red)}
+.pc.b .pip,.pc.b .tot{color:var(--blk)}
+.tname{font-weight:900;font-size:18px;padding-inline-end:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:20px}
+.tot{font-weight:900;font-size:clamp(44px,11vw,76px);line-height:1.05;letter-spacing:-.02em;margin:6px 0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wtag{position:absolute;top:-13px;inset-inline-start:16px;background:var(--gold);color:#2b1d00;font-size:12px;font-weight:900;border-radius:20px;padding:2px 10px}
+.bar{height:10px;border-radius:6px;background:var(--soft);position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;inset-inline-start:0;border-radius:6px}
+.pc.a .bar i{background:var(--red)}
+.pc.b .bar i{background:var(--blk)}
+.bar i.neg{background:repeating-linear-gradient(45deg,#888 0 4px,transparent 4px 8px)!important}
+.bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--gold)}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px;gap:8px;padding-inline-end:24px}
+.strip{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:#d7e6dd}
+.strip b{color:#fff}
+.done{margin-top:16px;background:var(--gold);color:#2b1d00;border-radius:16px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700}
+.done .btn{flex:0 0 auto}
+.main{padding-block:22px 40px}
+.cols{display:grid;gap:20px;margin-top:20px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.formbox{position:sticky;top:12px}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+h2{font-size:20px;margin:0 0 12px;font-weight:900}
+.names summary{cursor:pointer;font-weight:900;font-size:18px;list-style:none;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px}
+.names summary>span{white-space:nowrap}
+.names summary small{flex:1 1 180px}
+.names summary::-webkit-details-marker{display:none}
+.names summary small{font-weight:500;font-size:13px;color:var(--muted)}
+.names summary::after{content:"▾";color:var(--muted)}
+.names[open] summary::after{content:"▴"}
+.ngrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px}
+.nt{border-radius:14px;padding:12px;background:var(--soft);border-top:4px solid var(--red)}
+.nt.b{border-top-color:var(--blk)}
+.nt label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+.nt input{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
+.nt input.big{font-weight:900}
+.lbl{font-size:14px;color:var(--muted);margin:14px 0 6px;font-weight:500}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}
+.seg button[aria-pressed=true].a{background:var(--red);border-color:var(--red);color:#fff}
+.seg button[aria-pressed=true].b{background:var(--blk);border-color:var(--blk);color:var(--paper)}
+.seg3{grid-template-columns:1fr 1fr 1fr;margin-top:8px}
+.seg3 button{white-space:normal;line-height:1.2;font-size:14px;padding:4px 6px}
+.seg3 button[aria-pressed=true],.who button[aria-pressed=true]{background:var(--felt);border-color:var(--felt);color:#fff}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;font-size:13px;color:var(--muted)}
+.who button{min-height:36px;border-radius:20px;border:1.5px solid var(--line);background:var(--paper);padding:0 14px;cursor:pointer;font-size:14px}
+.step{display:flex;align-items:stretch;gap:6px}
+.step button{width:48px;min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-size:22px;font-weight:700;cursor:pointer}
+.step input{flex:1;text-align:center;font-size:24px;font-weight:900;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);min-height:50px;width:100%}
+.step input:focus{outline:2px solid var(--felt);outline-offset:1px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.prev{margin-top:16px;border-radius:14px;background:var(--soft);padding:12px 14px}
+.prev .nums{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prev .n{font-weight:900;font-size:26px;white-space:nowrap}
+.prev small{display:block;color:var(--muted);font-size:13px}
+.why{font-size:14px;margin-top:6px}
+.err{color:var(--red);font-size:14px;margin-top:8px}
+.go{display:flex;gap:8px;margin-top:14px}
+.btn{min-height:48px;border-radius:12px;border:0;padding:0 18px;font-weight:700;cursor:pointer;background:var(--felt);color:#fff;flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.ghost{background:none;border:1.5px solid var(--line);color:var(--ink);flex:0 0 auto}
+.btn.red{background:var(--red)}
+.btn.gold{background:var(--gold);color:#2b1d00}
+.btn.wa{background:#1fa855}
+.btn.dark{background:#2b1d00;color:var(--gold)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--muted);font-weight:500;text-align:start;padding:8px 6px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+td{padding:9px 6px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+td.t{font-weight:700}
+td .d{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
+.ed{border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer;width:34px;height:34px;border-radius:9px;font-size:16px}
+tr.endrow td{border-bottom:2px solid var(--gold)}
+.empty{color:var(--muted);text-align:center;padding:28px 8px;font-size:15px}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.sgrid{display:grid;gap:12px}
+@media(min-width:760px){.sgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.sf label{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+.sf .h{font-size:13px;color:var(--muted);margin-top:4px}
+.sf input[type=number],.sf select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);padding:0 12px;font-size:16px}
+.sf.tg{display:flex;gap:10px;align-items:flex-start}
+.sf.tg input{width:22px;height:22px;margin-top:3px;accent-color:var(--felt);flex:0 0 auto}
+.sum{background:var(--soft);border-radius:12px;padding:12px 16px;padding-inline-start:32px;margin:0 0 16px}
+.sum li{margin:4px 0}
+.hist .it{border-bottom:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+.modal{position:fixed;inset:0;z-index:50;background:rgb(5 20 12/.95);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}
+.mbox{max-width:520px;margin:0 auto;color:#fff}
+.mbox h3{margin:0 0 10px;font-size:20px;font-weight:900;display:flex;justify-content:space-between;align-items:center}
+.mbox h3 button{border:0;background:rgb(255 255 255/.15);color:#fff;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer}
+.mbox img{width:100%;border-radius:14px;display:block;box-shadow:0 10px 30px rgb(0 0 0/.4);background:#0f5c3c;aspect-ratio:4/5}
+.mact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.mact .btn{flex:auto}
+.mbox .note{color:#cfe0d6}
+.mbox textarea{width:100%;min-height:150px;margin-top:10px;border-radius:12px;border:0;padding:10px;font:14px/1.6 Vazirmatn,Tahoma,sans-serif;}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);background:#14211a;color:#fff;padding:10px 18px;border-radius:24px;font-size:14px;z-index:60;box-shadow:0 6px 20px rgb(0 0 0/.3);max-width:calc(100% - 32px)}
+@media(max-width:600px){.row2,.ngrid{grid-template-columns:minmax(0,1fr)}.meta{flex-direction:column;gap:0;font-size:12px}h1{font-size:24px}h1 span{width:32px;height:42px;font-size:20px}.tabs button{padding:8px 10px}td,th{padding:7px 4px;font-size:13px}.pc{padding:12px 12px 14px}.tname{font-size:15px}.pip{font-size:18px}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .35s}}
+</style>
+</head>
+<body>
+
+
+<div class="felt g">
+  <div class="wrap">
+    <div class="top">
+      <h1><span aria-hidden="true">♥</span><b data-i="title">دفترچه شلم</b></h1>
+      <div class="hdr">
+        <div class="tabs" role="tablist">
+          <button data-tab="game" aria-pressed="true" data-i="tabGame">بازی</button>
+          <button data-tab="rules" aria-pressed="false" data-i="tabRules">قوانین</button>
+          <button data-tab="hist" aria-pressed="false" data-i="tabHist">بازی‌های قبلی</button>
+        </div>
+        <button class="lang" id="lang">EN</button>
+      </div>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="strip" id="strip"></div>
+    <div id="done"></div>
+  </div>
+</div>
+
+<div class="main g">
+  <div class="wrap">
+    <section id="v-game">
+      <details class="panel names" id="names">
+        <summary><span data-i="teams">تیم‌ها و بازیکن‌ها</span><small id="namesum"></small></summary>
+        <div class="ngrid" id="ngrid"></div>
+      </details>
+      <div class="cols">
+        <div class="formbox panel" id="formbox">
+          <h2 id="ftitle"></h2>
+          <div class="lbl" data-i="whoTeam">حاکم کدوم تیمه؟</div>
+          <div class="seg" id="hk"></div>
+          <div class="who" id="who"></div>
+          <div class="lbl" data-i="bidQ">حاکم چند خوند؟</div>
+          <div class="step"><button id="bm" aria-label="−">−</button><input id="bid" inputmode="numeric" autocomplete="off"><button id="bp" aria-label="+">+</button></div>
+          <div class="seg seg3" id="sh"><button data-s="0" data-i="normal">عدد معمولی</button><button data-s="1" data-i="sh1">شلم</button><button data-s="2" data-i="sh2">دوبل شلم</button></div>
+          <div class="row2">
+            <div><div class="lbl" data-i="oppQ">تیم حریف چند گرفت؟</div><div class="step"><button id="om" aria-label="−">−</button><input id="op" inputmode="numeric" autocomplete="off"><button id="opb" aria-label="+">+</button></div></div>
+            <div><div class="lbl" data-i="hkGot">پس تیم حاکم گرفت</div><div class="step"><input id="tk" inputmode="numeric" autocomplete="off"></div></div>
+          </div>
+          <div class="prev" id="prev"></div>
+          <div class="err" id="err"></div>
+          <div class="go"><button class="btn" id="save"></button><button class="btn ghost" id="cancel" hidden data-i="cancel">انصراف</button></div>
+        </div>
+        <div class="panel">
+          <h2 data-i="sheet">برگهٔ امتیاز</h2>
+          <div class="scroll"><table id="sheet"></table></div>
+          <div class="foot" id="foot"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-rules" hidden>
+      <h2 data-i="rulesH">قوانین امتیازدهی</h2>
+      <p class="note" style="margin-top:0" data-i="rulesNote"></p>
+      <ul class="sum" id="rsum"></ul>
+      <div class="sgrid" id="sform"></div>
+      <div class="foot"><button class="btn ghost" id="reset" data-i="reset">برگشت به قوانین پیش‌فرض</button></div>
+    </section>
+
+    <section id="v-hist" hidden>
+      <h2 data-i="tabHist">بازی‌های قبلی</h2>
+      <div class="hist" id="hist"></div>
+    </section>
+    <p class="note" id="sync"></p>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="mbox">
+    <h3><span data-i="repTitle">کارنامهٔ بازی</span><button id="mclose" aria-label="×">×</button></h3>
+    <img id="mimg" alt="">
+    <button class="btn gold" id="mshare" style="width:100%;margin-top:12px;min-height:56px;font-size:18px" disabled data-i="share">اشتراک‌گذاری عکس</button>
+    <div class="mact">
+      <button class="btn dark" id="msave" disabled data-i="saveImg">ذخیرهٔ عکس</button>
+      <button class="btn ghost" id="mclose2" style="color:#fff;border-color:rgb(255 255 255/.3)" data-i="close">بستن</button>
+    </div>
+    <p class="note" id="mnote"></p>
+  </div>
+</div>
+
+<script>
+{
+const I={
+fa:{title:'دفترچه شلم',tabGame:'بازی',tabRules:'قوانین',tabHist:'بازی‌های قبلی',other:'EN',teams:'تیم‌ها و بازیکن‌ها',namesHint:'اسم تیم‌ها و بازیکن‌ها رو اینجا بنویس',teamDef:['تیم ما','تیم حریف'],teamN:['♥ تیم اول','♠ تیم دوم'],p:['بازیکن اول','بازیکن دوم'],name:'اسم',and:' و ',comma:'، ',
+ hand:n=>'دست '+n,editHand:n=>'ویرایش دست '+n,whoTeam:'حاکم کدوم تیمه؟',whoP:'کی حاکم شد؟',bidQ:'حاکم چند خوند؟',normal:'عدد معمولی',sh1:'شلم',sh2:'دوبل شلم',oppQ:'تیم حریف چند گرفت؟',hkGot:'پس تیم حاکم گرفت',save:'ثبت دست',saveEdit:'ذخیرهٔ ویرایش',cancel:'انصراف',sheet:'برگهٔ امتیاز',
+ th:['#','حاکم','خوند','گرفت'],empty:'هنوز دستی ثبت نشده. اولین دست رو از فرم ثبت کن.',undo:'پاک کردن دست آخر',report:'کارنامه',newGame:'بازی جدید',undoQ:'دست آخر پاک بشه؟',yesDel:'آره، پاک کن',no:'نه',newQ:'بازی فعلی بره توی سابقه و یه بازی جدید شروع بشه؟',yes:'آره',
+ rulesH:'قوانین امتیازدهی',rulesNote:'هر چیزی رو اینجا عوض کنی، همهٔ دست‌های بازیِ فعلی دوباره با قانون جدید حساب می‌شن.',reset:'برگشت به قوانین پیش‌فرض',histEmpty:'هنوز بازیِ قبلی‌ای نیست. وقتی «بازی جدید» بزنی، بازیِ فعلی اینجا میاد.',
+ syncLocal:'امتیازها روی همین دستگاه ذخیره می‌شن.',syncCloud:'ذخیره می‌شه در حساب Claude شما؛ روی هر دستگاهی بازش کنی، همین‌جاست.',repTitle:'کارنامهٔ بازی',share:'⇪ اشتراک‌گذاری عکس',saveImg:'ذخیرهٔ عکس',close:'بستن',
+ saved:'عکس ذخیره شد؛ از گالری بفرستش.',noShare:'منوی اشتراک گوشی اینجا در دسترس نیست. انگشتت رو روی عکس نگه دار تا گزینهٔ «اشتراک‌گذاری» یا «ذخیره» بیاد.',
+ win:'برنده',winner:'برنده: ',over:(w,why)=>`بازی تموم شد. برنده: ${w} (${why})`,toT:'تا ',toNeg:'تا منفی ',timesHk:n=>n+' بار حاکم',hands:'دست: ',diff:'اختلاف: ',favor:w=>' به نفع '+w,cap:'سقف: ',
+ whyMade:'خونده‌اش رو آورد',whyAll:'همهٔ امتیازها رو گرفت',whyFail:'کم آورد',whyFail2:'کم آورد، منفیِ دوبرابر',whyShM:n=>n+' خوند و آورد',whyShF:n=>n+' خوند و نیاورد',
+ endT:x=>'به '+x+' رسید',endN:x=>'حریف به منفی '+x+' رسید',endD:x=>'اختلاف به '+x+' رسید',
+ prev:(t,b,o,k,why)=>`${t} ${b} خوند، حریف ${o} گرفت، پس حاکم ${k} گرفت: ${why}.`,bidW:b=>b,dead:(t,x)=>` ${t} بالای ${x}ه؛ مرده‌خوری نداره و امتیاز حریف حساب نمی‌شه.`,deadTag:'مرده‌خوری',
+ errBid:(a,b)=>`عدد خونده‌شده باید بین ${a} و ${b} باشه.`,errTk:b=>`امتیاز تیم حریف باید بین ۰ و ${b} باشه.`,locked:'بازی تموم شده؛ برای ادامه یه بازی جدید شروع کن یا یه دست رو ویرایش کن.',
+ histLine:(n,d,w)=>`${n} دست · ${d} · ${w}`,unfinished:'نیمه‌کاره',
+ rTitle:'کارنامهٔ بازی شلم',rUnf:'بازی هنوز تموم نشده',rTrend:'روند امتیاز',rPl:(h,m)=>` · ${h} بار حاکم، ${m} آورد`,rTeam:(h,m,f)=>`${h} بار حاکم · ${m} آورد · ${f} کم آورد`,rHands:'تعداد دست',rBest:'بهترین دست',rWorst:'بدترین دست',rSh:'شلم آورده',rMax:'بالاترین خوندن',rFoot:'دفترچه شلم',rDead:n=>` · ${n} بار مرده‌خوری نداشت`,rN:n=>n+' دست',
+ rules:(s,O,D,sg)=>[`جمع امتیاز هر دست ${D(s.handTotal)} است؛ خوندن از ${D(s.minBid)} شروع می‌شه و ${D(s.bidStep)} تا ${D(s.bidStep)} تا بالا می‌ره.`,`حاکم اگه خونده‌اش رو بیاره: ${O('madeScore')}.`,`حاکم اگه کم بیاره: منفیِ عددی که خونده${s.doubleIf==='none'?'.':s.doubleIf==='always'?'، دو برابر.':'؛ دو برابر '+O('doubleIf')+'.'}`,`شلم نخونده ولی همهٔ امتیازها رو گرفت: ${O('allPoints')}. شلم: ${sg(s.shelemValue)} اگه همهٔ دست‌ها رو بگیره، ${sg(-s.shelemValue)} اگه حتی یه دست نگیره. دوبل شلم: ${sg(s.dblShelemValue)} یا ${sg(-s.dblShelemValue)}.`,`تیم حریف امتیازی که گرفته رو می‌بره: ${O('oppGets')}.`,s.noDead?`مرده‌خوری نداره: تیمی که به ${D(s.noDeadAt)} یا بیشتر رسیده، وقتی حاکم نیست هر چی بگیره براش حساب نمی‌شه.`:'مرده‌خوری: خاموش.',`پایان بازی: `+([s.endTotal&&'رسیدن به '+D(s.target)+' = برد',s.endNeg&&'رسیدن به منفی '+D(s.target)+' = باخت',s.endDiff&&D(s.diff)+' امتیاز عقب افتادن = باخت'].filter(Boolean).join('، ')||'خاموش')+'.']},
+en:{title:'Shelem Score Pad',tabGame:'Game',tabRules:'Rules',tabHist:'Past games',other:'فا',teams:'Teams & players',namesHint:'Add team and player names here',teamDef:['Us','Them'],teamN:['♥ Team one','♠ Team two'],p:['Player one','Player two'],name:'Name',and:' & ',comma:', ',
+ hand:n=>'Hand '+n,editHand:n=>'Edit hand '+n,whoTeam:'Which team won the bid (Hakem)?',whoP:'Who was Hakem?',bidQ:'How much did they bid?',normal:'Normal bid',sh1:'Shelem',sh2:'Double Shelem',oppQ:'Points the other team took',hkGot:'So the bidding team took',save:'Add hand',saveEdit:'Save changes',cancel:'Cancel',sheet:'Score sheet',
+ th:['#','Bidder','Bid','Took'],empty:'No hands yet. Add the first one with the form.',undo:'Delete last hand',report:'Report',newGame:'New game',undoQ:'Delete the last hand?',yesDel:'Yes, delete',no:'No',newQ:'Move this game to history and start a new one?',yes:'Yes',
+ rulesH:'Scoring rules',rulesNote:'Change anything here and every hand of the current game is recalculated with the new rules.',reset:'Reset to default rules',histEmpty:'No past games yet. When you tap “New game”, the current game moves here.',
+ syncLocal:'Scores are saved on this device.',syncCloud:'Saved to your Claude account; it is here on any device.',repTitle:'Game report',share:'⇪ Share image',saveImg:'Save image',close:'Close',
+ saved:'Image saved; share it from your gallery.',noShare:'The phone’s share menu isn’t available here. Long-press the image to share or save it.',
+ win:'Winner',winner:'Winner: ',over:(w,why)=>`Game over. Winner: ${w} (${why})`,toT:'To ',toNeg:'To −',timesHk:n=>n+'× bidder',hands:'Hands: ',diff:'Lead: ',favor:w=>' for '+w,cap:'Target: ',
+ whyMade:'made the bid',whyAll:'took every point',whyFail:'went set',whyFail2:'went set, double penalty',whyShM:n=>'called '+n+' and made it',whyShF:n=>'called '+n+' and missed',
+ endT:x=>'reached '+x,endN:x=>'opponent hit −'+x,endD:x=>'lead reached '+x,
+ prev:(t,b,o,k,why)=>`${t} bid ${b}, the other team took ${o}, so the bidders took ${k}: ${why}.`,dead:(t,x)=>` ${t} is at ${x}+, so its points don’t count this hand (no scoring without bidding).`,deadTag:'frozen',
+ errBid:(a,b)=>`The bid must be between ${a} and ${b}.`,errTk:b=>`The other team’s points must be between 0 and ${b}.`,locked:'This game is over. Start a new game or edit a hand.',
+ histLine:(n,d,w)=>`${n} hands · ${d} · ${w}`,unfinished:'unfinished',
+ rTitle:'Shelem Game Report',rUnf:'Game still in progress',rTrend:'Score over time',rPl:(h,m)=>` · bid ${h}×, made ${m}`,rTeam:(h,m,f)=>`bid ${h}× · made ${m} · set ${f}`,rHands:'Hands',rBest:'Best hand',rWorst:'Worst hand',rSh:'Shelems made',rMax:'Highest bid',rFoot:'Shelem Score Pad',rDead:n=>` · ${n} frozen hands`,rN:n=>n+' hands',
+ rules:(s,O,D,sg)=>[`Each hand is worth ${D(s.handTotal)} points; bidding starts at ${D(s.minBid)} and goes up in steps of ${D(s.bidStep)}.`,`If the bidder makes the bid: ${O('madeScore')}.`,`If the bidder goes set: minus the bid${s.doubleIf==='none'?'.':s.doubleIf==='always'?', doubled.':'; doubled '+O('doubleIf')+'.'}`,`All points taken without calling Shelem: ${O('allPoints')}. Shelem: ${sg(s.shelemValue)} if every trick is taken, ${sg(-s.shelemValue)} if even one is lost. Double Shelem: ${sg(s.dblShelemValue)} or ${sg(-s.dblShelemValue)}.`,`The other team keeps the points it took: ${O('oppGets')}.`,s.noDead?`No scoring without bidding: a team at ${D(s.noDeadAt)} or more scores nothing when it isn’t the bidder.`:'No-scoring-without-bidding rule: off.',`Game ends: `+([s.endTotal&&'reaching '+D(s.target)+' wins',s.endNeg&&'reaching −'+D(s.target)+' loses',s.endDiff&&'falling '+D(s.diff)+' behind loses'].filter(Boolean).join(', ')||'off')+'.']}
+};
+const SCHEMA=[
+ {k:'handTotal',t:'num',l:['جمع امتیاز هر دست','Points in each hand'],h:['بدون جوکر ۱۶۵ (۱۰۰ امتیاز ورق + ۱۳ دست × ۵)؛ با جوکر معمولاً ۲۰۰','165 without jokers (100 card points + 13 tricks × 5); usually 200 with jokers']},
+ {k:'minBid',t:'num',l:['کمترین عددی که میشه خوند','Minimum bid'],h:['معمولاً ۱۰۰','Usually 100']},
+ {k:'bidStep',t:'num',l:['گامِ خوندن','Bid step'],h:['معمولاً ۵ تا ۵ تا','Usually 5']},
+ {k:'madeScore',t:'sel',l:['اگه حاکم خونده‌اش رو آورد، چقدر می‌گیره؟','When the bidder makes the bid, they score'],o:[['taken',['همون امتیازی که واقعاً گرفته','the points they actually took']],['bid',['همون عددی که خونده','the amount they bid']]]},
+ {k:'doubleIf',t:'sel',l:['اگه حاکم کم آورد، منفیِ دوبرابر کِی؟','When does going set cost double?'],h:['در حالت عادی به اندازهٔ عددی که خونده منفی می‌خوره','Normally the bidder loses the amount bid'],o:[['none',['هیچ‌وقت؛ همیشه منفیِ عدد خونده‌شده','never; always minus the bid']],['half',['وقتی کمتر از نصفِ خونده‌اش بگیره','when they take less than half the bid']],['opp',['وقتی کمتر از تیم حریف بگیره','when they take less than the other team']],['always',['همیشه دو برابر','always double']]]},
+ {k:'allPoints',t:'sel',l:['اگه حاکم شلم نخونده ولی همهٔ امتیازها رو گرفت','Bidder takes every point without calling Shelem'],o:[['double',['دو برابرِ جمع دست (۳۳۰)','double the hand total (330)']],['bid2',['دو برابرِ عددی که خونده','double the bid']],['plain',['مثل یه دست معمولی','like a normal hand']]]},
+ {k:'shelemValue',t:'num',l:['امتیاز شلم','Shelem value'],h:['اگه همهٔ دست‌ها رو بگیره مثبت، اگه حتی یه دست نگیره منفیِ همین عدد','Plus if every trick is taken, minus if even one is lost']},
+ {k:'dblShelemValue',t:'num',l:['امتیاز دوبل شلم','Double Shelem value'],h:['اگه همهٔ دست‌ها رو بگیره مثبت، اگه حتی یه دست نگیره منفیِ همین عدد','Plus if every trick is taken, minus if even one is lost']},
+ {k:'oppGets',t:'sel',l:['تیم حریف امتیازی که گرفته رو کِی می‌بره؟','When does the other team keep its points?'],o:[['always',['همیشه','always']],['fail',['فقط وقتی حاکم کم بیاره','only when the bidder goes set']],['never',['هیچ‌وقت','never']]]},
+ {k:'target',t:'num',l:['سقف امتیاز بازی','Game target'],h:['پیش‌فرض ۱۳۶۵','Default 1365']},
+ {k:'endTotal',t:'bool',l:['هر تیمی به سقف رسید، برنده است','A team that reaches the target wins']},
+ {k:'endNeg',t:'bool',l:['هر تیمی به منفیِ سقف رسید، بازنده است','A team that reaches minus the target loses']},
+ {k:'diff',t:'num',l:['اختلاف امتیاز برای تموم شدن بازی','Point gap that ends the game'],h:['پیش‌فرض ۱۳۶۵','Default 1365']},
+ {k:'endDiff',t:'bool',l:['هر تیمی به این اندازه عقب افتاد، بازنده است','A team that falls this far behind loses']},
+ {k:'noDead',t:'bool',l:['مرده‌خوری نداره: تیمی که به عدد زیر رسیده، وقتی حاکم نیست امتیاز نمی‌گیره','No scoring without bidding: a team at the number below scores only as the bidder']},
+ {k:'noDeadAt',t:'num',l:['عددِ «مرده‌خوری نداره»','“No scoring without bidding” threshold'],h:['پیش‌فرض ۱۰۰۰؛ از این عدد به بعد، اون تیم فقط با حاکم شدن و آوردن خونده‌اش امتیاز می‌گیره','Default 1000; from here on the team only scores by winning the bid and making it']}
+];
+let lang='fa';
+if(!/^fa/i.test(navigator.language||''))lang='en';
+try{const l=localStorage.getItem('shelem-lang');if(l==='en'||l==='fa')lang=l}catch(e){}
+const L=()=>I[lang],li=x=>Array.isArray(x)?x[lang==='fa'?0:1]:x;
+const FA='۰۱۲۳۴۵۶۷۸۹',AR='٠١٢٣٤٥٦٧٨٩';
+const D=n=>{const s=String(Math.abs(Math.round(n)));return lang==='fa'?s.replace(/\d/g,d=>FA[d]):s};
+const fp=n=>(n<0?'−':'')+D(n);
+const fs=n=>'⁦'+fp(n)+'⁩';
+const sp=n=>n>0?'+'+D(n):n<0?'−'+D(n):D(0);
+const sg=n=>'⁦'+sp(n)+'⁩';
+const num=s=>{const t=String(s).replace(/[۰-۹]/g,d=>FA.indexOf(d)).replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[^\d-]/g,'');return t===''||t==='-'?NaN:parseInt(t,10)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)};
+const dateStr=(d,o)=>d.toLocaleDateString(lang==='fa'?'fa-IR':'en-CA',o);
+
+const DEF={handTotal:165,minBid:100,bidStep:5,madeScore:'taken',doubleIf:'none',allPoints:'double',shelemValue:330,dblShelemValue:660,oppGets:'always',target:1365,endTotal:true,endNeg:true,diff:1365,endDiff:true,noDead:true,noDeadAt:1000};
+const OLD=['تیم ما','تیم حریف','Us','Them'];
+const newGame=(teams,players)=>({id:'g'+Date.now(),teams:teams||['',''],players:players||[['',''],['','']],hands:[],startedAt:Date.now()});
+let S={v:1,settings:{...DEF},game:newGame(),history:[],updatedAt:0};
+let F={hakem:0,p:null,bid:120,shelem:0,taken:120,edit:null,tab:'game',confirm:null};
+const fix=()=>{S.settings={...DEF,...S.settings};if(!S.game.players)S.game.players=[['',''],['','']];S.history=S.history||[];S.game.teams=S.game.teams.map(t=>OLD.includes(t)?'':t)};
+const LS='shelem-pad-v1';
+try{const r=localStorage.getItem(LS);if(r){const p=JSON.parse(r);if(p&&p.game)S=p}}catch(e){}
+fix();
+
+const shOf=h=>h.shelem===true?1:(+h.shelem||0);
+const SHN=k=>['',L().sh1,L().sh2][k];
+const tname=(g,i)=>{const t=(g.teams[i]||'').trim();return t&&!OLD.includes(t)?t:L().teamDef[i]};
+const pname=(g,t,i)=>(g.players&&g.players[t]&&g.players[t][i]||'').trim();
+const plist=(g,t)=>[pname(g,t,0),pname(g,t,1)].filter(Boolean);
+function score(h,s,tot){
+  const T=s.handTotal,t=h.taken,o=T-t,X=L();let hk,made,why;
+  const sh=shOf(h);
+  if(sh){const V=sh===2?s.dblShelemValue:s.shelemValue;made=t>=T;hk=made?V:-V;why=made?X.whyShM(SHN(sh)):X.whyShF(SHN(sh))}
+  else{made=t>=h.bid;
+    if(made){if(t>=T&&s.allPoints!=='plain'){hk=s.allPoints==='double'?2*T:2*h.bid;why=X.whyAll}else{hk=s.madeScore==='bid'?h.bid:t;why=X.whyMade}}
+    else{const dbl=s.doubleIf==='always'||(s.doubleIf==='half'&&t<h.bid/2)||(s.doubleIf==='opp'&&t<o);hk=-h.bid*(dbl?2:1);why=dbl?X.whyFail2:X.whyFail}}
+  const op=s.oppGets==='always'||(s.oppGets==='fail'&&!made)?o:0;
+  const x=1-h.hakem,dead=!!(s.noDead&&tot&&tot[x]>=s.noDeadAt&&op>0);
+  const d=[0,0];d[h.hakem]=hk;d[x]=dead?0:op;return{d,made,why,o,dead,hk}
+}
+function check(a,b,s){
+  const X=L();
+  if(s.endTotal&&(a>=s.target||b>=s.target))return{w:a>=b?0:1,why:X.endT(D(s.target))};
+  if(s.endNeg&&(a<=-s.target||b<=-s.target))return{w:a<=b?1:0,why:X.endN(D(s.target))};
+  if(s.endDiff&&Math.abs(a-b)>=s.diff)return{w:a>b?0:1,why:X.endD(D(s.diff))};
+  return null
+}
+function run(g,s){
+  let a=0,b=0,end=null;const rows=g.hands.map((h,i)=>{const r=score(h,s,[a,b]);a+=r.d[0];b+=r.d[1];if(!end){const c=check(a,b,s);if(c)end={...c,at:i}}return{...r,a,b}});
+  return{rows,tot:[a,b],end}
+}
+
+let dbRef=null,timer=null,cloud=false;
+function save(){
+  S.updatedAt=Date.now();
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  clearTimeout(timer);
+  if(dbRef)timer=setTimeout(()=>dbRef.set({json:JSON.stringify(S),updatedAt:S.updatedAt}).catch(()=>{cloud=false;$('sync').textContent=L().syncLocal}),500);
+}
+
+function applyLang(){
+  const X=L();document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';document.title=X.title;
+  document.querySelectorAll('[data-i]').forEach(e=>{const v=X[e.dataset.i];if(typeof v==='string')e.textContent=v});
+  $('lang').textContent=X.other;$('lang').setAttribute('aria-label',lang==='fa'?'English':'فارسی');
+  $('mimg').alt=X.repTitle;$('sync').textContent=cloud?X.syncCloud:X.syncLocal;
+}
+function render(){
+  const s=S.settings,g=S.game,R=run(g,s),X=L();
+  ['game','rules','hist'].forEach(t=>{$('v-'+t).hidden=F.tab!==t;document.querySelector('[data-tab='+t+']').setAttribute('aria-pressed',F.tab===t)});
+  $('board').innerHTML=[0,1].map(i=>{const v=R.tot[i],p=Math.min(100,Math.abs(v)/s.target*100),pl=plist(g,i),nd=s.noDead&&s.noDeadAt<s.target?s.noDeadAt/s.target*100:null;
+    return `<div class="pc ${i?'b':'a'} ${R.end&&R.end.w===i?'win':''}">${R.end&&R.end.w===i?`<span class="wtag">${X.win}</span>`:''}<span class="pip t">${i?'♠':'♥'}</span>
+    <div class="tname">${esc(tname(g,i))}</div><div class="pl">${pl.length?esc(pl.join(X.and)):'&nbsp;'}</div>
+    <div class="tot">${fs(v)}</div><div class="bar"><i class="${v<0?'neg':''}" style="width:${p}%"></i>${nd&&v>=0?`<b style="inset-inline-start:${nd}%"></b>`:''}</div>
+    <div class="meta"><span>${v<0?X.toNeg:X.toT}${D(s.target)}: ${D(Math.max(0,s.target-Math.abs(v)))}</span><span>${X.timesHk(D(g.hands.filter(h=>h.hakem===i).length))}</span></div></div>`}).join('');
+  const df=R.tot[0]-R.tot[1];
+  $('strip').innerHTML=`<span>${X.hands}<b>${D(g.hands.length)}</b></span><span>${X.diff}<b>${D(Math.abs(df))}</b>${df?esc(X.favor(tname(g,df>0?0:1))):''}</span><span>${X.cap}<b>${D(s.target)}</b></span>`;
+  $('done').innerHTML=R.end?`<div class="done"><span>${esc(X.over(tname(g,R.end.w),R.end.why))}</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn dark" id="rep1">${X.repTitle}</button><button class="btn" id="ng2">${X.newGame}</button></span></div>`:'';
+  if(R.end){$('ng2').onclick=startNew;$('rep1').onclick=()=>openReport(curGame())}
+  renderNames();renderForm(R);renderSheet(R);renderRules();renderHist();
+}
+
+let namesInit=false;
+function renderNames(force){
+  const g=S.game,el=$('names'),X=L(),any=plist(g,0).length+plist(g,1).length;
+  if(!namesInit){el.open=!any&&!g.hands.length;namesInit=true}
+  $('namesum').textContent=any?[0,1].map(i=>tname(g,i)+(plist(g,i).length?' ('+plist(g,i).join(X.comma)+')':'')).join(' · '):X.namesHint;
+  if(!force&&$('ngrid').contains(document.activeElement))return;
+  $('ngrid').innerHTML=[0,1].map(i=>`<div class="nt ${i?'b':''}"><label for="nt${i}">${X.teamN[i]}</label><input class="big" id="nt${i}" value="${esc(g.teams[i]||'')}" placeholder="${esc(X.teamDef[i])}" maxlength="24">
+   ${[0,1].map(j=>`<label for="np${i}${j}">${X.p[j]}</label><input id="np${i}${j}" value="${esc(pname(g,i,j))}" placeholder="${X.name}" maxlength="20">`).join('')}</div>`).join('');
+  [0,1].forEach(i=>{$('nt'+i).onchange=e=>{g.teams[i]=e.target.value.trim();save();render()};
+    [0,1].forEach(j=>$('np'+i+j).onchange=e=>{g.players[i][j]=e.target.value.trim();save();render()})});
+}
+
+function formHand(){const h={hakem:F.hakem,bid:F.shelem?S.settings.handTotal:F.bid,shelem:F.shelem,taken:F.taken};if(F.p!==null&&pname(S.game,F.hakem,F.p))h.p=F.p;return h}
+function renderForm(R){
+  const s=S.settings,g=S.game,X=L(),locked=R.end&&F.edit===null;
+  $('hk').innerHTML=[0,1].map(i=>`<button class="${i?'b':'a'}" aria-pressed="${F.hakem===i}" data-h="${i}">${i?'♠':'♥'} ${esc(tname(g,i))}</button>`).join('');
+  $('hk').querySelectorAll('button').forEach(b=>b.onclick=()=>{F.hakem=+b.dataset.h;F.p=null;render()});
+  const ps=[0,1].map(j=>pname(g,F.hakem,j));
+  $('who').innerHTML=ps.some(Boolean)?`<span>${X.whoP}</span>`+ps.map((n,j)=>n?`<button data-p="${j}" aria-pressed="${F.p===j}">${esc(n)}</button>`:'').join(''):'';
+  $('who').querySelectorAll('button').forEach(b=>b.onclick=()=>{const j=+b.dataset.p;F.p=F.p===j?null:j;render()});
+  $('ftitle').textContent=F.edit!==null?X.editHand(D(F.edit+1)):X.hand(D(g.hands.length+1));
+  const bi=$('bid');if(document.activeElement!==bi)bi.value=F.shelem?SHN(F.shelem):D(F.bid);bi.disabled=!!F.shelem;$('bm').disabled=$('bp').disabled=!!F.shelem;
+  $('sh').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===F.shelem));
+  const tk=$('tk'),op=$('op');if(document.activeElement!==tk)tk.value=D(F.taken);if(document.activeElement!==op)op.value=D(s.handTotal-F.taken);
+  const h=formHand(),pre=F.edit!==null?(F.edit?[R.rows[F.edit-1].a,R.rows[F.edit-1].b]:[0,0]):R.tot,r=score(h,s,pre);let er='';
+  if(!F.shelem&&(F.bid<s.minBid||F.bid>s.handTotal))er=X.errBid(D(s.minBid),D(s.handTotal));
+  if(F.taken<0||F.taken>s.handTotal)er=X.errTk(D(s.handTotal));
+  $('err').textContent=locked?X.locked:er;
+  $('prev').innerHTML=`<div class="nums">${[0,1].map(i=>`<div><small>${esc(tname(g,i))}</small><span class="n" style="color:var(--${i?'blk':'red'})">${sg(r.d[i])}</span></div>`).join('')}</div>
+  <div class="why">${esc(X.prev(tname(g,F.hakem),F.shelem?SHN(F.shelem):D(F.bid),D(s.handTotal-F.taken),D(F.taken),r.why))}${r.dead?esc(X.dead(tname(g,1-F.hakem),D(s.noDeadAt))):''}</div>`;
+  $('save').disabled=!!er||locked;$('save').textContent=F.edit!==null?X.saveEdit:X.save;$('cancel').hidden=F.edit===null;
+}
+function renderSheet(R){
+  const g=S.game,X=L();
+  if(!g.hands.length){$('sheet').innerHTML=`<tbody><tr><td class="empty">${X.empty}</td></tr></tbody>`;$('foot').innerHTML=foot();bindFoot();return}
+  $('sheet').innerHTML=`<thead><tr>${X.th.map(x=>`<th>${x}</th>`).join('')}<th>${esc(tname(g,0))}</th><th>${esc(tname(g,1))}</th><th></th></tr></thead><tbody>`+
+  R.rows.map((r,i)=>{const h=g.hands[i],pn=h.p!=null?pname(g,h.hakem,h.p):'';return`<tr class="${R.end&&R.end.at===i?'endrow':''}"><td>${D(i+1)}</td><td><span class="dot" style="background:var(--${h.hakem?'blk':'red'})"></span>${esc(tname(g,h.hakem))}${pn?`<span class="d">${esc(pn)}</span>`:''}</td><td>${shOf(h)?(lang==='en'&&shOf(h)===2?'Dbl Shelem':SHN(shOf(h))):D(h.bid)}</td><td>${D(h.taken)}${r.made?'':' ✗'}</td>
+  <td class="t">${fs(r.a)}<span class="d">${r.dead&&h.hakem===1?X.deadTag:sg(r.d[0])}</span></td><td class="t">${fs(r.b)}<span class="d">${r.dead&&h.hakem===0?X.deadTag:sg(r.d[1])}</span></td><td><button class="ed" data-e="${i}" aria-label="edit">✎</button></td></tr>`}).reverse().join('')+'</tbody>';
+  $('sheet').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const i=+b.dataset.e,h=g.hands[i];Object.assign(F,{hakem:h.hakem,p:h.p!=null?h.p:null,bid:shOf(h)?F.bid:h.bid,shelem:shOf(h),taken:h.taken,edit:i});render();$('formbox').scrollIntoView({behavior:'smooth',block:'start'})});
+  $('foot').innerHTML=foot();bindFoot();
+}
+function foot(){
+  const X=L();
+  if(F.confirm==='undo')return`<span>${X.undoQ}</span><button class="btn red" data-f="undo-yes" style="flex:0 0 auto">${X.yesDel}</button><button class="btn ghost" data-f="no">${X.no}</button>`;
+  if(F.confirm==='new')return`<span>${X.newQ}</span><button class="btn" data-f="new-yes" style="flex:0 0 auto">${X.yes}</button><button class="btn ghost" data-f="no">${X.no}</button>`;
+  return S.game.hands.length?`<button class="btn ghost" data-f="undo">${X.undo}</button><button class="btn ghost" data-f="rep">${X.report}</button><button class="btn ghost" data-f="new">${X.newGame}</button>`:`<button class="btn ghost" data-f="new">${X.newGame}</button>`;
+}
+function bindFoot(){$('foot').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=b.dataset.f;
+  if(f==='undo'||f==='new')F.confirm=f;else if(f==='no')F.confirm=null;
+  else if(f==='rep'){openReport(curGame());return}
+  else if(f==='undo-yes'){S.game.hands.pop();F.confirm=null;F.edit=null;save()}
+  else if(f==='new-yes'){F.confirm=null;startNew();return}
+  render()})}
+const curGame=()=>({...S.game,settings:S.settings,endedAt:Date.now()});
+function startNew(){
+  const g=S.game,R=run(g,S.settings);
+  if(g.hands.length)S.history.unshift({id:g.id,teams:[...g.teams],players:g.players.map(p=>[...p]),tot:R.tot,w:R.end?R.end.w:null,n:g.hands.length,startedAt:g.startedAt,endedAt:Date.now(),hands:g.hands,settings:{...S.settings}});
+  S.game=newGame([...g.teams],g.players.map(p=>[...p]));F.edit=null;F.confirm=null;F.p=null;save();render();
+}
+let rulesLang='';
+function renderRules(){
+  const s=S.settings;
+  if(rulesLang!==lang||!$('sform').contains(document.activeElement)){rulesLang=lang;
+  $('sform').innerHTML=SCHEMA.map(x=>x.t==='bool'?`<div class="sf tg panel"><input type="checkbox" id="s-${x.k}" ${s[x.k]?'checked':''}><label for="s-${x.k}" style="margin:0">${li(x.l)}</label></div>`:
+   `<div class="sf panel"><label for="s-${x.k}">${li(x.l)}</label>${x.t==='num'?`<input type="number" id="s-${x.k}" value="${s[x.k]}" inputmode="numeric">`:`<select id="s-${x.k}">${x.o.map(o=>`<option value="${o[0]}" ${s[x.k]===o[0]?'selected':''}>${li(o[1])}</option>`).join('')}</select>`}${x.h?`<div class="h">${li(x.h)}</div>`:''}</div>`).join('');
+  SCHEMA.forEach(x=>$('s-'+x.k).onchange=e=>{const el=e.target;if(x.t==='bool')s[x.k]=el.checked;else if(x.t==='num'){const v=num(el.value);if(v>0)s[x.k]=v}else s[x.k]=el.value;save();el.blur();render()});}
+  const O=k=>li(SCHEMA.find(x=>x.k===k).o.find(o=>o[0]===s[k])[1]);
+  $('rsum').innerHTML=L().rules(s,O,D,sg).map(l=>`<li>${l}</li>`).join('');
+}
+function renderHist(){
+  const H=S.history,X=L();
+  $('hist').innerHTML=H.length?H.map((h,k)=>`<div class="it"><div><b>${esc(tname(h,0))}</b> ${fs(h.tot[0])} · <b>${esc(tname(h,1))}</b> ${fs(h.tot[1])}<div class="note" style="margin:2px 0 0">${esc(X.histLine(D(h.n),dateStr(new Date(h.endedAt)),h.w===null?X.unfinished:X.winner+tname(h,h.w)))}</div></div><button class="btn ghost" data-r="${k}">${X.report}</button></div>`).join(''):`<p class="empty">${X.histEmpty}</p>`;
+  $('hist').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const h=H[+b.dataset.r];openReport({...h,players:h.players||[['',''],['','']],settings:h.settings||S.settings})});
+}
+
+/* ---------- report card image ---------- */
+function stats(G){
+  const s=G.settings,R=run(G,s),t=[0,1].map(()=>({hk:0,made:0,fail:0,sh:0,pl:[{hk:0,made:0},{hk:0,made:0}]}));
+  let best=null,worst=null,maxBid=null,dead=0;
+  R.rows.forEach((r,i)=>{const h=G.hands[i],T=t[h.hakem];T.hk++;r.made?T.made++:T.fail++;if(shOf(h)&&r.made)T.sh++;
+    if(h.p!=null&&T.pl[h.p]){T.pl[h.p].hk++;if(r.made)T.pl[h.p].made++}
+    if(!best||r.hk>best.v)best={v:r.hk,t:h.hakem};if(!worst||r.hk<worst.v)worst={v:r.hk,t:h.hakem};
+    const bv=shOf(h)?1000+shOf(h):h.bid;if(!maxBid||bv>maxBid.bv)maxBid={bv,t:h.hakem,label:shOf(h)?SHN(shOf(h)):D(h.bid)};if(r.dead)dead++});
+  return{R,t,best,worst,maxBid,dead}
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+async function drawReport(G){
+  try{await Promise.all([document.fonts.load('900 60px Vazirmatn'),document.fonts.load('500 26px Vazirmatn'),document.fonts.load('700 30px Vazirmatn')])}catch(e){}
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),X=L(),rtl=lang==='fa';
+  const FF='Vazirmatn,Tahoma,system-ui,sans-serif',RED='#d81f3c',INK='#1d2a24',GOLD='#e9b730';
+  const MX=x=>rtl?x:W-x,MA=a=>rtl||a==='center'?a:a==='right'?'left':'right',RX=(x,w)=>rtl?x:W-x-w;
+  const T=(str,x,y,size,wt,col,al='right',dir)=>{c.font=`${wt} ${size}px ${FF}`;c.fillStyle=col;c.textAlign=MA(al);c.direction=dir||(rtl?'rtl':'ltr');c.fillText(str,MX(x),y)};
+  const N=(n,x,y,size,col,al)=>T(fp(n),x,y,size,900,col,al,'ltr');
+  const RR=(x,y,w,h,r)=>rr(c,RX(x,w),y,w,h,r);
+  const {R,t,best,worst,maxBid,dead}=stats(G),w=R.end?R.end.w:null,d=new Date(G.endedAt||Date.now());
+  const bg=c.createRadialGradient(W/2,0,50,W/2,H*.4,H);bg.addColorStop(0,'#13704a');bg.addColorStop(1,'#073421');c.fillStyle=bg;c.fillRect(0,0,W,H);
+  c.globalAlpha=.06;c.fillStyle='#fff';c.font='40px serif';c.textAlign='center';const su='♠♥♦♣';let q=0;for(let y=40,k=0;y<H;y+=110,k++)for(let x=(k%2)*60+30;x<W;x+=120)c.fillText(su[q++%4],x,y);c.globalAlpha=1;
+  c.fillStyle='#6b4423';c.fillRect(0,H-22,W,22);
+  T(X.rTitle,W-70,118,rtl?64:58,900,'#fff');
+  T(dateStr(d,{weekday:'long'})+' '+dateStr(d,{day:'numeric',month:'long',year:'numeric'})+' · '+X.rN(D(G.hands.length)),W-70,170,28,500,'#cfe3d7');
+  c.save();c.translate(MX(110),110);c.rotate(rtl?-.14:.14);rr(c,-46,-62,92,124,12);c.fillStyle='#fff';c.fill();c.font=`900 64px ${FF}`;c.fillStyle=RED;c.textAlign='center';c.fillText('♥',0,24);c.restore();
+  RR(70,205,W-140,86,22);c.fillStyle=w===null?'rgba(255,255,255,.14)':GOLD;c.fill();
+  if(w===null)T(X.rUnf,W/2,262,38,900,'#fff','center');
+  else{T(X.winner+tname(G,w),W-104,262,42,900,'#2b1d00');T(R.end.why,104,260,26,700,'#5a4300','left')}
+  const cw=(W-140-30)/2,cy=320,ch=400;
+  [0,1].forEach(i=>{const x=i?70:70+cw+30,col=i?INK:RED;
+    c.save();c.shadowColor='rgba(0,0,0,.3)';c.shadowOffsetY=8;c.shadowBlur=20;RR(x,cy,cw,ch,28);c.fillStyle='#fff';c.fill();c.restore();
+    if(w===i){RR(x,cy,cw,ch,28);c.lineWidth=10;c.strokeStyle=GOLD;c.stroke();RR(x+cw-170,cy-20,140,40,20);c.fillStyle=GOLD;c.fill();T(X.win,x+cw-100,cy+10,24,900,'#2b1d00','center')}
+    T(i?'♠':'♥',x+40,cy+62,44,900,col,'center');
+    let nm=tname(G,i);c.font=`900 40px ${FF}`;while(c.measureText(nm).width>cw-110&&nm.length>2)nm=nm.slice(0,-1);
+    T(nm,x+cw-34,cy+70,40,900,INK);
+    let yy=cy+112;
+    [0,1].forEach(j=>{const n=pname(G,i,j);if(!n)return;const st=t[i].pl[j];T(n+(st.hk?X.rPl(D(st.hk),D(st.made)):''),x+cw-34,yy,24,500,'#5d6d64');yy+=36});
+    N(R.tot[i],x+cw/2,cy+ch-110,112,col,'center');
+    T(X.rTeam(D(t[i].hk),D(t[i].made),D(t[i].fail)),x+cw/2,cy+ch-48,24,500,'#5d6d64','center');
+  });
+  const gx=70,gy=760,gw=W-140,gh=300;rr(c,gx,gy,gw,gh,24);c.fillStyle='rgba(0,0,0,.22)';c.fill();
+  T(X.rTrend,gx+gw-28,gy+48,28,700,'#fff');
+  let lx=gx+28;[[1,'#ffffff'],[0,'#ff6b81']].forEach(([i,col])=>{const nm=tname(G,i);c.fillStyle=col;c.beginPath();c.arc(MX(lx+8),gy+40,8,0,7);c.fill();T(nm,lx+24,gy+48,22,700,'#fff','left');c.font=`700 22px ${FF}`;lx+=40+c.measureText(nm).width+20});
+  const pts=[[0,0],...R.rows.map(r=>[r.a,r.b])],vals=pts.flat();let mn=Math.min(...vals),mx=Math.max(...vals);if(mx-mn<100){mx+=50;mn-=50}
+  const px=gx+40,pw=gw-80,py=gy+75,ph=gh-110,PX=k=>px+(pts.length<2?pw/2:k/(pts.length-1)*pw),PY=v=>py+ph-(v-mn)/(mx-mn)*ph;
+  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.setLineDash([8,8]);c.beginPath();c.moveTo(px,PY(0));c.lineTo(px+pw,PY(0));c.stroke();c.setLineDash([]);
+  [[0,'#ff6b81'],[1,'#ffffff']].forEach(([i,col])=>{c.strokeStyle=col;c.lineWidth=7;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach((p,k)=>k?c.lineTo(PX(k),PY(p[i])):c.moveTo(PX(k),PY(p[i])));c.stroke();
+    const k=pts.length-1;c.fillStyle=col;c.beginPath();c.arc(PX(k),PY(pts[k][i]),10,0,7);c.fill()});
+  const sy=1090,sw=(W-140-40)/3,sh=170,shc=t[0].sh+t[1].sh;
+  const tiles=[shc?[D(shc),X.rSh,X.rN(D(G.hands.length))]:maxBid?[maxBid.label,X.rMax,tname(G,maxBid.t)]:[D(G.hands.length),X.rHands,''],[best?sp(best.v):'—',X.rBest,best?tname(G,best.t):''],[worst?sp(worst.v):'—',X.rWorst,worst?tname(G,worst.t):'']];
+  tiles.forEach(([v,l,sub],k)=>{const x=W-70-sw-(sw+20)*k;RR(x,sy,sw,sh,22);c.fillStyle='rgba(255,255,255,.1)';c.fill();
+    T(v,x+sw/2,sy+76,54,900,GOLD,'center',/^[+−\d۰-۹]/.test(v)?'ltr':undefined);T(l,x+sw/2,sy+118,24,700,'#fff','center');if(sub)T(sub,x+sw/2,sy+150,20,500,'#b9d3c4','center')});
+  T(X.rFoot+(dead?X.rDead(D(dead)):''),W/2,H-50,22,500,'rgba(255,255,255,.65)','center');
+  return cv
+}
+let repBlob=null,repName='',repG=null;
+async function openReport(G){
+  repG=G;$('modal').hidden=false;$('mimg').removeAttribute('src');$('mshare').disabled=$('msave').disabled=true;$('mnote').textContent='';repBlob=null;
+  const cv=await drawReport(G);$('mimg').src=cv.toDataURL('image/png');
+  const d=new Date(G.endedAt||Date.now());repName='shelem-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.png';
+  repBlob=await new Promise(r=>cv.toBlob(r,'image/png'));$('mshare').disabled=$('msave').disabled=false;
+}
+const closeM=()=>{$('modal').hidden=true;repG=null};
+$('mclose').onclick=closeM;$('mclose2').onclick=closeM;
+async function saveImg(){
+  try{const dl=window.claude?.use?await window.claude.use('downloads'):null;
+    if(dl&&repBlob){await dl.save({filename:repName,data:repBlob});toast(L().saved);return true}
+    if(!window.claude&&repBlob){const a=document.createElement('a');a.href=URL.createObjectURL(repBlob);a.download=repName;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast(L().saved);return true}
+    return false}
+  catch(e){return !!(e&&e.code==='declined')}
+}
+const noShare=()=>{$('mnote').textContent=L().noShare};
+$('mshare').onclick=()=>{
+  if(!repBlob)return;
+  let file=null;try{file=new File([repBlob],repName,{type:'image/png'})}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:L().rTitle}).catch(async e=>{if(e&&e.name==='AbortError')return;if(!await saveImg())noShare()});
+  }else saveImg().then(ok=>{if(!ok)noShare()});
+};
+$('msave').onclick=()=>saveImg().then(ok=>{if(!ok)noShare()});
+
+const clampT=v=>Math.max(0,Math.min(S.settings.handTotal,v));
+$('bm').onclick=()=>{F.bid=Math.max(S.settings.minBid,F.bid-S.settings.bidStep);render()};
+$('bp').onclick=()=>{F.bid=Math.min(S.settings.handTotal,F.bid+S.settings.bidStep);render()};
+$('om').onclick=()=>{F.taken=clampT(F.taken+5);render()};
+$('opb').onclick=()=>{F.taken=clampT(F.taken-5);render()};
+$('bid').oninput=e=>{const v=num(e.target.value);if(!isNaN(v)){F.bid=v;renderForm(run(S.game,S.settings))}};
+$('tk').oninput=e=>{const v=num(e.target.value);if(!isNaN(v)){F.taken=v;renderForm(run(S.game,S.settings))}};
+$('op').oninput=e=>{const v=num(e.target.value);if(!isNaN(v)){F.taken=S.settings.handTotal-v;renderForm(run(S.game,S.settings))}};
+['bid','tk','op'].forEach(id=>{const el=$(id);el.onfocus=()=>{if(!el.disabled)el.value=''};el.onblur=()=>render()});
+$('sh').querySelectorAll('button').forEach(b=>b.onclick=()=>{F.shelem=+b.dataset.s;if(F.shelem)F.taken=S.settings.handTotal;render()});
+$('save').onclick=()=>{const h=formHand();if(F.edit!==null)S.game.hands[F.edit]=h;else S.game.hands.push(h);const was=F.edit===null;F.edit=null;F.shelem=0;F.p=null;save();render();if(was&&run(S.game,S.settings).end)setTimeout(()=>openReport(curGame()),300)};
+$('cancel').onclick=()=>{F.edit=null;F.shelem=0;F.p=null;render()};
+$('reset').onclick=()=>{S.settings={...DEF};save();render()};
+$('lang').onclick=()=>{lang=lang==='fa'?'en':'fa';try{localStorage.setItem('shelem-lang',lang)}catch(e){}applyLang();renderNames(true);render();if(repG&&!$('modal').hidden)openReport(repG)};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{F.tab=b.dataset.tab;F.confirm=null;render()});
+
+window.claude?.hot?.snapshot?.(()=>({S,F,lang}));
+const start=d=>{if(d&&d.S&&d.S.game){S=d.S;fix();F={...F,...d.F,confirm:null};if(d.lang)lang=d.lang}applyLang();render();connect()};
+async function connect(){
+  try{
+    if(!window.claude?.use)return;
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    const uid=db&&user?await user.id():null;if(!uid)return;
+    dbRef=db.doc('data/users/'+uid+'/shelem');
+    const snap=await dbRef.get();
+    if(snap.exists){const d=snap.data();if(d.updatedAt>S.updatedAt){const p=JSON.parse(d.json);if(p&&p.game){S=p;fix();try{localStorage.setItem(LS,d.json)}catch(e){}render()}}else if(S.updatedAt)save()}
+    else if(S.updatedAt)save();
+    cloud=true;$('sync').textContent=L().syncCloud;
+  }catch(e){dbRef=null}
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
