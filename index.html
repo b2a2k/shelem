@@ -234,7 +234,7 @@ fa:{title:'دفترچه شلم',tabGame:'بازی',tabRules:'قوانین',tabHi
  syncLocal:'امتیازها روی همین دستگاه ذخیره می‌شن.',syncCloud:'ذخیره می‌شه در حساب Claude شما؛ روی هر دستگاهی بازش کنی، همین‌جاست.',repTitle:'کارنامهٔ بازی',share:'⇪ اشتراک‌گذاری عکس',saveImg:'ذخیرهٔ عکس',close:'بستن',
  saved:'عکس ذخیره شد؛ از گالری بفرستش.',noShare:'منوی اشتراک گوشی اینجا در دسترس نیست. انگشتت رو روی عکس نگه دار تا گزینهٔ «اشتراک‌گذاری» یا «ذخیره» بیاد.',
  win:'برنده',winner:'برنده: ',over:(w,why)=>`بازی تموم شد. برنده: ${w} (${why})`,toT:'تا ',toNeg:'تا منفی ',timesHk:n=>n+' بار حاکم',hands:'دست: ',diff:'اختلاف: ',favor:w=>' به نفع '+w,cap:'سقف: ',
- whyMade:'خونده‌اش رو آورد',whyAll:'همهٔ امتیازها رو گرفت',whyFail:'کم آورد',whyFail2:'کم آورد، منفیِ دوبرابر',whyShM:n=>n+' خوند و آورد',whyShF:n=>n+' خوند و نیاورد',
+ whyMade:'خونده‌اش رو آورد',whyAll:'همهٔ امتیازها رو گرفت',whyFail:'کم آورد',whyFail2:'دوبل منفی (منفیِ دو برابرِ خونده)',whyShM:n=>n+' خوند و آورد',whyShF:n=>n+' خوند و نیاورد',
  endT:x=>'به '+x+' رسید',endN:x=>'حریف به منفی '+x+' رسید',endD:x=>'اختلاف به '+x+' رسید',
  prev:(t,b,o,k,why)=>`${t} ${b} خوند، حریف ${o} گرفت، پس حاکم ${k} گرفت: ${why}.`,bidW:b=>b,dead:(t,x)=>` ${t} بالای ${x}ه؛ مرده‌خوری نداره و امتیاز حریف حساب نمی‌شه.`,deadTag:'مرده‌خوری',
  errBid:(a,b)=>`عدد خونده‌شده باید بین ${a} و ${b} باشه.`,errTk:b=>`امتیاز تیم حریف باید بین ۰ و ${b} باشه.`,locked:'بازی تموم شده؛ برای ادامه یه بازی جدید شروع کن یا یه دست رو ویرایش کن.',
@@ -248,7 +248,7 @@ en:{title:'Shelem Score Pad',tabGame:'Game',tabRules:'Rules',tabHist:'History',t
  syncLocal:'Scores are saved on this device.',syncCloud:'Saved to your Claude account; it is here on any device.',repTitle:'Game report',share:'⇪ Share image',saveImg:'Save image',close:'Close',
  saved:'Image saved; share it from your gallery.',noShare:'The phone’s share menu isn’t available here. Long-press the image to share or save it.',
  win:'Winner',winner:'Winner: ',over:(w,why)=>`Game over. Winner: ${w} (${why})`,toT:'To ',toNeg:'To −',timesHk:n=>n+'× bidder',hands:'Hands: ',diff:'Lead: ',favor:w=>' for '+w,cap:'Target: ',
- whyMade:'made the bid',whyAll:'took every point',whyFail:'went set',whyFail2:'went set, double penalty',whyShM:n=>'called '+n+' and made it',whyShF:n=>'called '+n+' and missed',
+ whyMade:'made the bid',whyAll:'took every point',whyFail:'went set',whyFail2:'double set (minus double the bid)',whyShM:n=>'called '+n+' and made it',whyShF:n=>'called '+n+' and missed',
  endT:x=>'reached '+x,endN:x=>'opponent hit −'+x,endD:x=>'lead reached '+x,
  prev:(t,b,o,k,why)=>`${t} bid ${b}, the other team took ${o}, so the bidders took ${k}: ${why}.`,dead:(t,x)=>` ${t} is at ${x}+, so its points don’t count this hand (no scoring without bidding).`,deadTag:'frozen',
  errBid:(a,b)=>`The bid must be between ${a} and ${b}.`,errTk:b=>`The other team’s points must be between 0 and ${b}.`,locked:'This game is over. Start a new game or edit a hand.',
@@ -261,7 +261,8 @@ const SCHEMA=[
  {k:'minBid',t:'num',l:['کمترین عددی که میشه خوند','Minimum bid'],h:['معمولاً ۱۰۰','Usually 100']},
  {k:'bidStep',t:'num',l:['گامِ خوندن','Bid step'],h:['معمولاً ۵ تا ۵ تا','Usually 5']},
  {k:'madeScore',t:'sel',l:['اگه حاکم خونده‌اش رو آورد، چقدر می‌گیره؟','When the bidder makes the bid, they score'],o:[['taken',['همون امتیازی که واقعاً گرفته','the points they actually took']],['bid',['همون عددی که خونده','the amount they bid']]]},
- {k:'doubleIf',t:'sel',l:['اگه حاکم کم آورد، منفیِ دوبرابر کِی؟','When does going set cost double?'],h:['در حالت عادی به اندازهٔ عددی که خونده منفی می‌خوره','Normally the bidder loses the amount bid'],o:[['none',['هیچ‌وقت؛ همیشه منفیِ عدد خونده‌شده','never; always minus the bid']],['half',['وقتی کمتر از نصفِ خونده‌اش بگیره','when they take less than half the bid']],['opp',['وقتی کمتر از تیم حریف بگیره','when they take less than the other team']],['always',['همیشه دو برابر','always double']]]},
+ {k:'doubleIf',t:'sel',l:['اگه حاکم کم آورد، منفیِ دوبرابر کِی؟','When does going set cost double?'],h:['در حالت عادی به اندازهٔ عددی که خونده منفی می‌خوره','Normally the bidder loses the amount bid'],o:[['oppAt',['وقتی تیم حریف به عدد «دوبل منفی» یا بیشتر برسه','when the other team reaches the “double set” number']],['none',['هیچ‌وقت؛ همیشه منفیِ عدد خونده‌شده','never; always minus the bid']],['half',['وقتی کمتر از نصفِ خونده‌اش بگیره','when they take less than half the bid']],['opp',['وقتی کمتر از تیم حریف بگیره','when they take less than the other team']],['always',['همیشه دو برابر','always double']]]},
+ {k:'dblNegAt',t:'num',l:['عدد «دوبل منفی»','“Double set” number'],h:['اگه تیم حریف این‌قدر یا بیشتر بگیره، حاکم دو برابرِ عددی که خونده منفی می‌خوره (تیم حریف همون امتیاز خودش رو می‌گیره). پیش‌فرض ۸۵','If the other team takes this many points or more, the bidder loses double the bid (the other team scores its points as usual). Default 85']},
  {k:'allPoints',t:'sel',l:['اگه حاکم شلم نخونده ولی همهٔ امتیازها رو گرفت','Bidder takes every point without calling Shelem'],o:[['bid2',['دو برابرِ عددی که خونده (مثلاً ۱۴۰ خوند ← ۲۸۰)','double the bid (e.g. bid 140 → 280)']],['double',['دو برابرِ جمع دست (۳۳۰)','double the hand total (330)']],['plain',['مثل یه دست معمولی','like a normal hand']]]},
  {k:'shelemValue',t:'num',l:['امتیاز شلم','Shelem value'],h:['اگه همهٔ دست‌ها رو بگیره مثبت، اگه حتی یه دست نگیره منفیِ همین عدد','Plus if every trick is taken, minus if even one is lost']},
  {k:'dblShelemValue',t:'num',l:['امتیاز دوبل شلم','Double Shelem value'],h:['اگه همهٔ دست‌ها رو بگیره مثبت، اگه حتی یه دست نگیره منفیِ همین عدد','Plus if every trick is taken, minus if even one is lost']},
@@ -290,12 +291,12 @@ const $=id=>document.getElementById(id);
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)};
 const dateStr=(d,o)=>d.toLocaleDateString(lang==='fa'?'fa-IR':'en-CA',o);
 
-const DEF={handTotal:165,minBid:100,bidStep:5,madeScore:'taken',doubleIf:'none',allPoints:'bid2',shelemValue:330,dblShelemValue:660,oppGets:'always',target:1365,endTotal:true,endNeg:true,diff:1365,endDiff:true,noDead:true,noDeadAt:1000};
+const DEF={handTotal:165,minBid:100,bidStep:5,madeScore:'taken',doubleIf:'oppAt',dblNegAt:85,allPoints:'bid2',shelemValue:330,dblShelemValue:660,oppGets:'always',target:1365,endTotal:true,endNeg:true,diff:1365,endDiff:true,noDead:true,noDeadAt:1000};
 const OLD=['تیم ما','تیم حریف','Us','Them'];
 const newGame=(teams,players)=>({id:'g'+Date.now(),teams:teams||['',''],players:players||[['',''],['','']],hands:[],startedAt:Date.now()});
 let S={v:1,settings:{...DEF},game:newGame(),history:[],updatedAt:0};
 let F={hakem:0,p:null,bid:120,shelem:0,taken:120,edit:null,tab:'game',confirm:null};
-const fix=()=>{S.settings={...DEF,...S.settings};if(!(S.settings.rv>=2)){if(S.settings.allPoints==='double')S.settings.allPoints='bid2';S.settings.rv=2}if(!S.game.players)S.game.players=[['',''],['','']];S.history=S.history||[];S.game.teams=S.game.teams.map(t=>OLD.includes(t)?'':t)};
+const fix=()=>{S.settings={...DEF,...S.settings};if(!(S.settings.rv>=2)){if(S.settings.allPoints==='double')S.settings.allPoints='bid2';S.settings.rv=2}if(!(S.settings.rv>=3)){if(S.settings.doubleIf==='none')S.settings.doubleIf='oppAt';S.settings.rv=3}if(!S.game.players)S.game.players=[['',''],['','']];S.history=S.history||[];S.game.teams=S.game.teams.map(t=>OLD.includes(t)?'':t)};
 const LS='shelem-pad-v1';
 try{const r=localStorage.getItem(LS);if(r){const p=JSON.parse(r);if(p&&p.game)S=p}}catch(e){}
 fix();
@@ -311,7 +312,7 @@ function score(h,s,tot){
   if(sh){const V=sh===2?s.dblShelemValue:s.shelemValue;made=t>=T;hk=made?V:-V;why=made?X.whyShM(SHN(sh)):X.whyShF(SHN(sh))}
   else{made=t>=h.bid;
     if(made){if(t>=T&&s.allPoints!=='plain'){hk=s.allPoints==='double'?2*T:2*h.bid;why=X.whyAll}else{hk=s.madeScore==='bid'?h.bid:t;why=X.whyMade}}
-    else{const dbl=s.doubleIf==='always'||(s.doubleIf==='half'&&t<h.bid/2)||(s.doubleIf==='opp'&&t<o);hk=-h.bid*(dbl?2:1);why=dbl?X.whyFail2:X.whyFail}}
+    else{const dbl=s.doubleIf==='always'||(s.doubleIf==='oppAt'&&o>=s.dblNegAt)||(s.doubleIf==='half'&&t<h.bid/2)||(s.doubleIf==='opp'&&t<o);hk=-h.bid*(dbl?2:1);why=dbl?X.whyFail2:X.whyFail}}
   const op=s.oppGets==='always'||(s.oppGets==='fail'&&!made)?o:0;
   const x=1-h.hakem,dead=!!(s.noDead&&tot&&tot[x]>=s.noDeadAt&&op>0);
   const d=[0,0];d[h.hakem]=hk;d[x]=dead?0:op;return{d,made,why,o,dead,hk}
