@@ -138,6 +138,7 @@ tr.endrow td{border-bottom:2px solid var(--gold)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);background:#14211a;color:#fff;padding:10px 18px;border-radius:24px;font-size:14px;z-index:60;box-shadow:0 6px 20px rgb(0 0 0/.3);max-width:calc(100% - 32px)}
 @media(max-width:600px){.row2,.ngrid{grid-template-columns:minmax(0,1fr)}.meta{flex-direction:column;gap:0;font-size:12px}h1{font-size:22px;min-width:0}h1 span{width:32px;height:42px;font-size:20px}.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.tabs button{padding:8px 4px;font-size:14px}td,th{padding:7px 4px;font-size:13px}.pc{padding:12px 12px 14px}.tname{font-size:15px}.pip{font-size:18px}}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .35s}}
+@media(max-width:400px){h1 span{display:none}h1{font-size:20px}.tools{gap:6px}.tools .ib{padding:0 9px}}
 </style>
 </head>
 <body>
@@ -147,7 +148,7 @@ tr.endrow td{border-bottom:2px solid var(--gold)}
   <div class="wrap">
     <div class="top">
       <h1><span aria-hidden="true">♥</span><b data-i="title">دفترچه شلم</b></h1>
-      <div class="tools"><button class="ib" id="theme">☾</button><button class="ib" id="lang">EN</button></div>
+      <div class="tools"><a class="ib" id="playL" href="play.html" data-i="playBtn" style="text-decoration:none;display:inline-flex;align-items:center;background:#fff;color:#0b4a30;border-color:#fff">♠ بازی</a><button class="ib" id="theme">☾</button><button class="ib" id="lang">EN</button></div>
     </div>
     <div class="tabs" role="tablist">
       <button data-tab="game" aria-pressed="true" data-i="tabGame">بازی</button>
@@ -227,7 +228,7 @@ tr.endrow td{border-bottom:2px solid var(--gold)}
 <script>
 {
 const I={
-fa:{title:'دفترچه شلم',tabGame:'بازی',tabRules:'قوانین',tabHist:'سابقه',tabTeams:'تیم‌ها',other:'EN',dark:'حالت تیره',light:'حالت روشن',teams:'تیم‌ها و بازیکن‌ها',namesHint:'اسم هر تیم و دو بازیکنش رو بنویس. اگه اسم بازیکن‌ها رو بنویسی، موقع ثبت هر دست می‌تونی بزنی کی حاکم شد و توی کارنامه آمار هر نفر میاد.',teamDef:['تیم ما','تیم حریف'],teamN:['♥ تیم اول','♠ تیم دوم'],p:['بازیکن اول','بازیکن دوم'],name:'اسم',and:' و ',comma:'، ',
+fa:{title:'دفترچه شلم',tabGame:'بازی',tabRules:'قوانین',tabHist:'سابقه',tabTeams:'تیم‌ها',playBtn:'♠ بازی',other:'EN',dark:'حالت تیره',light:'حالت روشن',teams:'تیم‌ها و بازیکن‌ها',namesHint:'اسم هر تیم و دو بازیکنش رو بنویس. اگه اسم بازیکن‌ها رو بنویسی، موقع ثبت هر دست می‌تونی بزنی کی حاکم شد و توی کارنامه آمار هر نفر میاد.',teamDef:['تیم ما','تیم حریف'],teamN:['♥ تیم اول','♠ تیم دوم'],p:['بازیکن اول','بازیکن دوم'],name:'اسم',and:' و ',comma:'، ',
  hand:n=>'دست '+n,editHand:n=>'ویرایش دست '+n,whoTeam:'حاکم کدوم تیمه؟',whoP:'کی حاکم شد؟',bidQ:'حاکم چند خوند؟',normal:'عدد معمولی',sh1:'شلم',sh2:'دوبل شلم',oppQ:'تیم حریف چند گرفت؟',hkGot:'پس تیم حاکم گرفت',save:'ثبت دست',saveEdit:'ذخیرهٔ ویرایش',cancel:'انصراف',sheet:'برگهٔ امتیاز',
  th:['#','حاکم','خوند','گرفت'],empty:'هنوز دستی ثبت نشده. اولین دست رو از فرم ثبت کن.',undo:'پاک کردن دست آخر',report:'کارنامه',newGame:'بازی جدید',undoQ:'دست آخر پاک بشه؟',yesDel:'آره، پاک کن',no:'نه',newQ:'بازی فعلی بره توی سابقه و یه بازی جدید شروع بشه؟',yes:'آره',
  rulesH:'قوانین امتیازدهی',rulesNote:'هر چیزی رو اینجا عوض کنی، همهٔ دست‌های بازیِ فعلی دوباره با قانون جدید حساب می‌شن.',reset:'برگشت به قوانین پیش‌فرض',histEmpty:'هنوز بازیِ قبلی‌ای نیست. وقتی «بازی جدید» بزنی، بازیِ فعلی اینجا میاد.',
@@ -241,7 +242,7 @@ fa:{title:'دفترچه شلم',tabGame:'بازی',tabRules:'قوانین',tabHi
  histLine:(n,d,w)=>`${n} دست · ${d} · ${w}`,unfinished:'نیمه‌کاره',
  rTitle:'کارنامهٔ بازی شلم',rUnf:'بازی هنوز تموم نشده',rTrend:'روند امتیاز',rPl:(h,m)=>` · ${h} بار حاکم، ${m} آورد`,rTeam:(h,m,f)=>`${h} بار حاکم · ${m} آورد · ${f} کم آورد`,rHands:'تعداد دست',rBest:'بهترین دست',rWorst:'بدترین دست',rSh:'شلم آورده',rMax:'بالاترین خوندن',rFoot:'دفترچه شلم',rDead:n=>` · ${n} بار مرده‌خوری نداشت`,rN:n=>n+' دست',
  rules:(s,O,D,sg)=>[`جمع امتیاز هر دست ${D(s.handTotal)} است؛ خوندن از ${D(s.minBid)} شروع می‌شه و ${D(s.bidStep)} تا ${D(s.bidStep)} تا بالا می‌ره.`,`حاکم اگه خونده‌اش رو بیاره: ${O('madeScore')}.`,`حاکم اگه کم بیاره: منفیِ عددی که خونده${s.doubleIf==='none'?'.':s.doubleIf==='always'?'، دو برابر.':'؛ دو برابر '+O('doubleIf')+'.'}`,`شلم نخونده ولی همهٔ امتیازها رو گرفت: ${O('allPoints')}. شلم: ${sg(s.shelemValue)} اگه همهٔ دست‌ها رو بگیره، ${sg(-s.shelemValue)} اگه حتی یه دست نگیره. دوبل شلم: ${sg(s.dblShelemValue)} یا ${sg(-s.dblShelemValue)}.`,`تیم حریف امتیازی که گرفته رو می‌بره: ${O('oppGets')}.`,s.noDead?`مرده‌خوری نداره: تیمی که به ${D(s.noDeadAt)} یا بیشتر رسیده، وقتی حاکم نیست هر چی بگیره براش حساب نمی‌شه.`:'مرده‌خوری: خاموش.',`پایان بازی: `+([s.endTotal&&'رسیدن به '+D(s.target)+' = برد',s.endNeg&&'رسیدن به منفی '+D(s.target)+' = باخت',s.endDiff&&D(s.diff)+' امتیاز عقب افتادن = باخت'].filter(Boolean).join('، ')||'خاموش')+'.']},
-en:{title:'Shelem Score Pad',tabGame:'Game',tabRules:'Rules',tabHist:'History',tabTeams:'Teams',other:'فا',dark:'Dark mode',light:'Light mode',teams:'Teams & players',namesHint:'Name each team and its two players. With player names set, you can mark who was the bidder on each hand, and the report shows stats per player.',teamDef:['Us','Them'],teamN:['♥ Team one','♠ Team two'],p:['Player one','Player two'],name:'Name',and:' & ',comma:', ',
+en:{title:'Shelem Score Pad',tabGame:'Game',tabRules:'Rules',tabHist:'History',tabTeams:'Teams',playBtn:'♠ Play',other:'فا',dark:'Dark mode',light:'Light mode',teams:'Teams & players',namesHint:'Name each team and its two players. With player names set, you can mark who was the bidder on each hand, and the report shows stats per player.',teamDef:['Us','Them'],teamN:['♥ Team one','♠ Team two'],p:['Player one','Player two'],name:'Name',and:' & ',comma:', ',
  hand:n=>'Hand '+n,editHand:n=>'Edit hand '+n,whoTeam:'Which team won the bid (Hakem)?',whoP:'Who was Hakem?',bidQ:'How much did they bid?',normal:'Normal bid',sh1:'Shelem',sh2:'Double Shelem',oppQ:'Points the other team took',hkGot:'So the bidding team took',save:'Add hand',saveEdit:'Save changes',cancel:'Cancel',sheet:'Score sheet',
  th:['#','Bidder','Bid','Took'],empty:'No hands yet. Add the first one with the form.',undo:'Delete last hand',report:'Report',newGame:'New game',undoQ:'Delete the last hand?',yesDel:'Yes, delete',no:'No',newQ:'Move this game to history and start a new one?',yes:'Yes',
  rulesH:'Scoring rules',rulesNote:'Change anything here and every hand of the current game is recalculated with the new rules.',reset:'Reset to default rules',histEmpty:'No past games yet. When you tap “New game”, the current game moves here.',

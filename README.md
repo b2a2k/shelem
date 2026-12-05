@@ -19,6 +19,7 @@ Sources: [Wikipedia: Shelem](https://en.wikipedia.org/wiki/Shelem) · [Pagat: Ca
 
 ## Features
 
+- **Play against the computer** (`play.html`): you and a computer partner against two computer opponents, with bidding, Shelem / Double Shelem, picking up the widow, and scoring by your own house rules.
 - Enter each hand quickly. Type the points the *other* team took (they usually have fewer cards to count), and the app works out the rest.
 - Shelem and Double Shelem.
 - Team names and player names on their own **Teams** tab. You can record which player was the bidder.
@@ -57,6 +58,10 @@ Sources: [Wikipedia: Shelem](https://en.wikipedia.org/wiki/Shelem) · [Pagat: Ca
 | پایان بازی | رسیدن به ۱۳۶۵ = برد؛ رسیدن به ۱۳۶۵− یا ۱۳۶۵ امتیاز عقب افتادن = باخت |
 
 همهٔ این قوانین از تب «قوانین» داخل اپ قابل تغییرند.
+
+## بازی با کامپیوتر
+
+از دکمهٔ «♠ بازی» بالای صفحه، با یه یار و دو حریف کامپیوتری بازی کن: خوندن، شلم و دوبل شلم، برداشتن زمین و امتیازدهی با همون قوانین دفترچه.
 
 ## Install on Android / نصب روی اندروید
 
