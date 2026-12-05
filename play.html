@@ -140,7 +140,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cd .pt{position:absolute;top:4%;right:5%;min-width:calc(var(--w)*.28);height:calc(var(--w)*.28);border-radius:50%;background:var(--gold);color:#2b1d00;font-size:calc(var(--w)*.15);font-weight:900;display:grid;place-items:center;font-family:Vazirmatn,Tahoma,sans-serif}
 .cb{--w:40px;width:var(--w);height:calc(var(--w)*1.45);border-radius:7px;background:radial-gradient(circle at 50% 50%,rgb(255 255 255/.18) 0 18%,transparent 19%),repeating-linear-gradient(45deg,#8b1a2b 0 4px,#a3263a 4px 8px);border:2.5px solid #fff;box-shadow:0 3px 6px rgb(0 0 0/.4)}
 .center .cd{--w:clamp(52px,14vw,66px)}
-.hand{position:relative;z-index:4;transition:height .2s}
+.hand{position:relative;z-index:4}
 .hand .cd{position:absolute;transition:transform .16s,filter .16s,box-shadow .16s;cursor:pointer;transform-origin:50% 120%}
 .hand .cd.up{transform:translateY(-20px) rotate(var(--rot))!important}
 .hand .cd.sel{transform:translateY(-20px) rotate(var(--rot))!important;box-shadow:0 0 0 3px var(--gold),0 8px 18px rgb(0 0 0/.4)}
@@ -157,6 +157,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sheet{position:absolute;left:6px;right:6px;z-index:7;background:var(--sheet);color:var(--ink);border-radius:18px;padding:10px 12px 12px;box-shadow:0 10px 30px rgb(0 0 0/.45);animation:up .22s}
 @keyframes up{from{opacity:0;transform:translateY(14px)}}
 .sheet .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.sheet.bar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px}
+.sheet.bar .tx{flex:1;min-width:0}
+.sheet.bar h3{font-size:15px}
+.sheet.bar small{display:block;font-size:12px;color:var(--muted);line-height:1.35}
+.sheet.bar .go{width:auto;flex:none;min-height:44px;padding:0 16px;margin:0}
 .sheet h3{margin:0;font-size:16px;font-weight:900}
 .sheet .hd small{color:var(--muted);font-size:13px}
 .sheet p{margin:0 0 8px;font-size:13px;color:var(--muted)}
@@ -210,7 +215,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 const I={
 fa:{us:'ما',them:'حریف',names:['شما','علی','مریم','رضا'],usM:'شما و مریم',thM:'علی و رضا',pass:'پاس',sh1:'شلم',sh2:'دوبل شلم',yourBid:'نوبت خوندن توئه',high:(n,v)=>`بالاترین: ${n} ${v}`,noBid:'کمترین عدد ۱۰۰ه',
  hakem:'حاکم',trump:'حکم',trumpTBD:'با اولین کارت حاکم',bid:'خوند',round:n=>`دست ${n}`,target:'سقف',
- discT:'۴ کارت زمین کن',discP:n=>`کارت‌های سبز از زمین اومدن. ۴ کارت انتخاب کن؛ امتیازشون مال تیم شماست. (${n} از ۴)`,discGo:'زمین کن',fromZ:'زمین',
+ discT:n=>`${n} از ۴ کارت انتخاب شده`,discP:'سبزها از زمین اومدن؛ امتیاز کارت‌های زمین‌شده مال شماست',discGo:'زمین کن',fromZ:'زمین',
  leadT:'تو حاکمی',leadHint:'خالِ اولین کارتی که بازی کنی حکم می‌شه. برای بازی، کارت رو بزن تا بیاد بالا و دوباره بزن.',
  allPass:'همه پاس دادن؛ دوباره پخش می‌شه',trumpIs:s=>`حکم: ${s}`,dealing:'پخش ورق',zamin:'زمین',
  claimT:'بقیهٔ دست‌ها مال توئه',claimP:'کارت‌هات قطعاً همهٔ دست‌های باقی‌مونده رو می‌برن. بریزی وسط؟',claimGo:'بریز وسط',claimNo:'ادامه می‌دم',claimPill:'بریز وسط',claimed:n=>`${n} ریخت وسط؛ بقیهٔ دست‌ها مال اونه`,
@@ -222,7 +227,7 @@ fa:{us:'ما',them:'حریف',names:['شما','علی','مریم','رضا'],usM:
  howTo:'راهنما',ptsNow:'این دست'},
 en:{us:'Us',them:'Them',names:['You','Ali','Maryam','Reza'],usM:'You & Maryam',thM:'Ali & Reza',pass:'Pass',sh1:'Shelem',sh2:'Dbl Shelem',yourBid:'Your bid',high:(n,v)=>`Highest: ${n} ${v}`,noBid:'Minimum is 100',
  hakem:'Bidder',trump:'Trump',trumpTBD:'set by first lead',bid:'bid',round:n=>`Hand ${n}`,target:'Target',
- discT:'Put down 4 cards',discP:n=>`Green cards came from the widow. Choose 4; their points count for your team. (${n} of 4)`,discGo:'Put down',fromZ:'widow',
+ discT:n=>`${n} of 4 cards chosen`,discP:'Green cards came from the widow; points you put down count for you',discGo:'Put down',fromZ:'widow',
  leadT:'You are the bidder',leadHint:'The suit of your first card becomes trump. Tap a card to lift it, tap again to play.',
  allPass:'Everyone passed; redealing',trumpIs:s=>`Trump: ${s}`,dealing:'Dealing',zamin:'Widow',
  claimT:'The rest of the tricks are yours',claimP:'Your cards are sure to win every remaining trick. Lay them down?',claimGo:'Lay down',claimNo:'Keep playing',claimPill:'Lay down',claimed:n=>`${n} laid down the rest; all remaining tricks go to them`,
@@ -491,23 +496,23 @@ function renderCenter(anim){
 }
 function cardW(){const v=getComputedStyle(document.documentElement).getPropertyValue('--cw').trim();const t=document.createElement('div');t.style.width=v;t.style.position='absolute';document.body.appendChild(t);const w=t.offsetWidth;t.remove();return w||66}
 function renderHand(){
-  const el=$('hand'),x=X(),h=sortHand(G.hands[0],G.trump),W=el.clientWidth||360,cw=cardW(),ch=cw*1.45;
+  const el=$('hand'),x=X(),h=sortHand(G.hands[0],G.trump),W=el.clientWidth||360,two=h.length>13,cw=Math.round(cardW()*(two?.86:1)),ch=cw*1.45;
   const my=G.phase==='play'&&G.turn===0&&G.trick.length<4&&!auto,L=my?legal(0):[];
-  const rows=h.length>13?[h.slice(0,Math.ceil(h.length/2)),h.slice(Math.ceil(h.length/2))]:[h];
-  const H=ch+(rows.length-1)*ch*.55+30;el.style.height=H+'px';
+  const rows=two?[h.slice(0,Math.ceil(h.length/2)),h.slice(Math.ceil(h.length/2))]:[h];
+  const H=ch+(rows.length-1)*ch*.58+30;el.style.height=H+'px';
   let out='',k=0;
-  rows.forEach((row,ri)=>{const n=row.length,step=n>1?Math.min(cw*.68,(W-16-cw)/(n-1)):0,start=(W-(cw+step*(n-1)))/2,mid=(n-1)/2,deg=n>9?1.7:2.4;
+  rows.forEach((row,ri)=>{const n=row.length,deg=two?1.2:n>9?1.5:2,pad=12+Math.sin(deg*(n-1)/2*Math.PI/180)*ch*1.2,step=n>1?Math.min(cw*.68,(W-2*pad-cw)/(n-1)):0,start=(W-(cw+step*(n-1)))/2,mid=(n-1)/2;
     row.forEach((c,i)=>{let cls='';
       if(G.phase==='discard'&&G.hakem===0){if(sel.includes(c))cls='sel';if(G.newCards.includes(c))cls+=' new'}
       else if(my){if(!L.includes(c))cls='off';else if(lifted===c)cls='up'}
       if(dealAnim)cls+=' deal';
-      const rot=((i-mid)*deg).toFixed(2),dy=(Math.abs(i-mid)**2*.35).toFixed(1),top=8+ri*ch*.55+(+dy);
+      const rot=((i-mid)*deg).toFixed(2),dy=(Math.abs(i-mid)**2*.35).toFixed(1),top=8+ri*ch*.58+(+dy);
       const st=`style="left:${(start+i*step).toFixed(1)}px;top:${top}px;z-index:${k+1};--rot:${rot}deg;transform:rotate(${rot}deg);--d:${k*45}ms;--fx:${((W/2)-(start+i*step)).toFixed(0)}px"`;
       out+=cardHTML(c,cls,`${st} data-z="${x.fromZ}"`);k++})});
   el.innerHTML=out+(my?'<div class="turnline"></div>':'');
   dealAnim=false;
 }
-function sheetAt(html){const sh=$('sheet');sh.innerHTML=html?`<div class="sheet" style="bottom:${$('hand').offsetHeight+4}px">${html}</div>`:''}
+function sheetAt(html,cls=''){const sh=$('sheet');sh.innerHTML=html?`<div class="sheet ${cls}" style="bottom:${$('hand').getBoundingClientRect().height+(G.phase==='discard'?22:6)}px">${html}</div>`:''}
 function renderSheet(){
   const x=X();
   if(auto){sheetAt('');return}
@@ -518,7 +523,7 @@ function renderSheet(){
     $('sheet').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>doBid(0,b.dataset.b==='pass'?null:+b.dataset.b));return}
   if(G.phase==='discard'&&G.hakem===0){
     const pts=sel.reduce((a,c)=>a+PT(c),0);
-    sheetAt(`<div class="hd"><h3>${x.discT}</h3>${pts?`<small>+${D(pts)}</small>`:''}</div><p>${esc(x.discP(D(sel.length)))}</p><button class="go" id="dgo" ${sel.length===4?'':'disabled'}>${x.discGo}</button>`);
+    sheetAt(`<div class="tx"><h3>${esc(x.discT(D(sel.length)))}${pts?` · +${D(pts)}`:''}</h3><small>${x.discP}</small></div><button class="go" id="dgo" ${sel.length===4?'':'disabled'}>${x.discGo}</button>`,'bar');
     $('dgo').onclick=()=>doDiscard(0,sel.slice());return}
   if(G.phase==='play'&&G.turn===0&&!G.trick.length&&claimable(0)&&!G.claimNo){
     sheetAt(`<div class="hd"><h3>${x.claimT}</h3></div><p>${x.claimP}</p><div class="row"><button class="go alt" id="cn">${x.claimNo}</button><button class="go gold" id="cy">${x.claimGo}</button></div>`);
