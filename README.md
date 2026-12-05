@@ -37,7 +37,7 @@ Sources: [Wikipedia: Shelem](https://en.wikipedia.org/wiki/Shelem) · [Pagat: Ca
 | Bidder makes the bid | Bidding team scores the points it took |
 | Bidder goes set | Bidding team loses the amount it bid |
 | Other team | Always keeps the points it took |
-| All 165 points without calling Shelem | +330 |
+| All 165 points without calling Shelem | Double the bid (bid 140 → +280) |
 | Shelem called | +330 if every trick is taken, −330 if even one is lost |
 | Double Shelem called | +660 or −660 |
 | No scoring without bidding | A team at 1000 or more scores nothing unless it is the bidder |
@@ -50,7 +50,7 @@ Sources: [Wikipedia: Shelem](https://en.wikipedia.org/wiki/Shelem) · [Pagat: Ca
 | حاکم خونده‌اش رو آورد | امتیازی که تیم حاکم گرفته |
 | حاکم کم آورد | منفیِ عددی که خونده |
 | تیم حریف | همیشه امتیازی که گرفته رو می‌بره |
-| همهٔ ۱۶۵ امتیاز بدون خوندن شلم | ۳۳۰+ |
+| همهٔ ۱۶۵ امتیاز بدون خوندن شلم | دو برابرِ عددی که خونده (۱۴۰ خوند ← ۲۸۰+) |
 | شلم | اگه همهٔ دست‌ها رو بگیره ۳۳۰+، اگه حتی یه دست نگیره ۳۳۰− |
 | دوبل شلم | ۶۶۰+ یا ۶۶۰− |
 | مرده‌خوری نداره | تیمی که به ۱۰۰۰ یا بیشتر رسیده، فقط وقتی حاکمه امتیاز می‌گیره |

@@ -262,7 +262,7 @@ const SCHEMA=[
  {k:'bidStep',t:'num',l:['گامِ خوندن','Bid step'],h:['معمولاً ۵ تا ۵ تا','Usually 5']},
  {k:'madeScore',t:'sel',l:['اگه حاکم خونده‌اش رو آورد، چقدر می‌گیره؟','When the bidder makes the bid, they score'],o:[['taken',['همون امتیازی که واقعاً گرفته','the points they actually took']],['bid',['همون عددی که خونده','the amount they bid']]]},
  {k:'doubleIf',t:'sel',l:['اگه حاکم کم آورد، منفیِ دوبرابر کِی؟','When does going set cost double?'],h:['در حالت عادی به اندازهٔ عددی که خونده منفی می‌خوره','Normally the bidder loses the amount bid'],o:[['none',['هیچ‌وقت؛ همیشه منفیِ عدد خونده‌شده','never; always minus the bid']],['half',['وقتی کمتر از نصفِ خونده‌اش بگیره','when they take less than half the bid']],['opp',['وقتی کمتر از تیم حریف بگیره','when they take less than the other team']],['always',['همیشه دو برابر','always double']]]},
- {k:'allPoints',t:'sel',l:['اگه حاکم شلم نخونده ولی همهٔ امتیازها رو گرفت','Bidder takes every point without calling Shelem'],o:[['double',['دو برابرِ جمع دست (۳۳۰)','double the hand total (330)']],['bid2',['دو برابرِ عددی که خونده','double the bid']],['plain',['مثل یه دست معمولی','like a normal hand']]]},
+ {k:'allPoints',t:'sel',l:['اگه حاکم شلم نخونده ولی همهٔ امتیازها رو گرفت','Bidder takes every point without calling Shelem'],o:[['bid2',['دو برابرِ عددی که خونده (مثلاً ۱۴۰ خوند ← ۲۸۰)','double the bid (e.g. bid 140 → 280)']],['double',['دو برابرِ جمع دست (۳۳۰)','double the hand total (330)']],['plain',['مثل یه دست معمولی','like a normal hand']]]},
  {k:'shelemValue',t:'num',l:['امتیاز شلم','Shelem value'],h:['اگه همهٔ دست‌ها رو بگیره مثبت، اگه حتی یه دست نگیره منفیِ همین عدد','Plus if every trick is taken, minus if even one is lost']},
  {k:'dblShelemValue',t:'num',l:['امتیاز دوبل شلم','Double Shelem value'],h:['اگه همهٔ دست‌ها رو بگیره مثبت، اگه حتی یه دست نگیره منفیِ همین عدد','Plus if every trick is taken, minus if even one is lost']},
  {k:'oppGets',t:'sel',l:['تیم حریف امتیازی که گرفته رو کِی می‌بره؟','When does the other team keep its points?'],o:[['always',['همیشه','always']],['fail',['فقط وقتی حاکم کم بیاره','only when the bidder goes set']],['never',['هیچ‌وقت','never']]]},
@@ -290,12 +290,12 @@ const $=id=>document.getElementById(id);
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)};
 const dateStr=(d,o)=>d.toLocaleDateString(lang==='fa'?'fa-IR':'en-CA',o);
 
-const DEF={handTotal:165,minBid:100,bidStep:5,madeScore:'taken',doubleIf:'none',allPoints:'double',shelemValue:330,dblShelemValue:660,oppGets:'always',target:1365,endTotal:true,endNeg:true,diff:1365,endDiff:true,noDead:true,noDeadAt:1000};
+const DEF={handTotal:165,minBid:100,bidStep:5,madeScore:'taken',doubleIf:'none',allPoints:'bid2',shelemValue:330,dblShelemValue:660,oppGets:'always',target:1365,endTotal:true,endNeg:true,diff:1365,endDiff:true,noDead:true,noDeadAt:1000};
 const OLD=['تیم ما','تیم حریف','Us','Them'];
 const newGame=(teams,players)=>({id:'g'+Date.now(),teams:teams||['',''],players:players||[['',''],['','']],hands:[],startedAt:Date.now()});
 let S={v:1,settings:{...DEF},game:newGame(),history:[],updatedAt:0};
 let F={hakem:0,p:null,bid:120,shelem:0,taken:120,edit:null,tab:'game',confirm:null};
-const fix=()=>{S.settings={...DEF,...S.settings};if(!S.game.players)S.game.players=[['',''],['','']];S.history=S.history||[];S.game.teams=S.game.teams.map(t=>OLD.includes(t)?'':t)};
+const fix=()=>{S.settings={...DEF,...S.settings};if(!(S.settings.rv>=2)){if(S.settings.allPoints==='double')S.settings.allPoints='bid2';S.settings.rv=2}if(!S.game.players)S.game.players=[['',''],['','']];S.history=S.history||[];S.game.teams=S.game.teams.map(t=>OLD.includes(t)?'':t)};
 const LS='shelem-pad-v1';
 try{const r=localStorage.getItem(LS);if(r){const p=JSON.parse(r);if(p&&p.game)S=p}}catch(e){}
 fix();
