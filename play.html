@@ -255,7 +255,7 @@ function settings(){let s={};try{const p=JSON.parse(localStorage.getItem('shelem
   s={...DEF,...s};if(!(s.rv>=2)&&s.allPoints==='double')s.allPoints='bid2';if(!(s.rv>=3)&&s.doubleIf==='none')s.doubleIf='oppAt';
   return{...s,handTotal:165,minBid:100,bidStep:5}}
 function score(h,s,tot){
-  const T=s.handTotal,t=h.taken,o=T-t;let hk,made,dbl=false;
+  const T=s.handTotal,t=h.taken,o=h.opp!=null?h.opp:T-t;let hk,made,dbl=false;
   if(h.shelem){const V=h.shelem===2?s.dblShelemValue:s.shelemValue;made=t>=T;hk=made?V:-V}
   else{made=t>=h.bid;
     if(made){hk=t>=T&&s.allPoints!=='plain'?(s.allPoints==='double'?2*T:2*h.bid):(s.madeScore==='bid'?h.bid:t)}
@@ -375,7 +375,7 @@ function doClaim(p){
 }
 function endHand(){
   const s=settings(),ht=team(G.hakem),taken=Math.min(165,G.pts[ht]);
-  const h={hakem:ht,bid:G.contract.v,shelem:G.contract.kind,taken};
+  const h={hakem:ht,bid:G.contract.v,shelem:G.contract.kind,taken,opp:G.pts[1-ht]};
   const r=score(h,s,G.totals.slice());
   G.totals=[G.totals[0]+r.d[0],G.totals[1]+r.d[1]];
   const end=check(G.totals[0],G.totals[1],s);
