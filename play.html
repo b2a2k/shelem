@@ -297,7 +297,7 @@ function fresh(){return{v:1,totals:[0,0],round:0,dealer:Math.floor(Math.random()
 function deal(){
   const d=shuffle([...Array(52).keys()]);
   G.round++;G.hands=[0,1,2,3].map(p=>d.slice(p*12,p*12+12));G.zamin=d.slice(48);
-  G.phase='bid';G.bids=[null,null,null,null];G.passed=[false,false,false,false];G.high=null;
+  G.phase='bid';G.bids=[null,null,null,null];G.overP=[false,false,false,false];G.seq=[];G.passed=[false,false,false,false];G.high=null;
   G.hakem=null;G.contract=null;G.trump=null;G.trick=[];G.pts=[0,0];G.tricks=[0,0];G.discard=[];G.played=[];
   G.voids=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];G.last=null;G.plan=null;G.newCards=[];G.result=null;G.claimNo=false;G.claimed=null;dealAnim=true;
   G.turn=nx(G.dealer);save();render();step();
@@ -317,7 +317,7 @@ function minNext(){return G.high?G.high.v+5:100}
 function doBid(p,v){
   if(G.phase!=='bid'||G.turn!==p)return;
   if(v==null){G.passed[p]=true;G.bids[p]='pass'}
-  else{if(v<minNext()||v>175)return;G.high={seat:p,v};G.bids[p]=v}
+  else{if(v<minNext()||v>175)return;if(G.high&&G.seq)G.seq.push([p,v,G.high.seat]);G.high={seat:p,v};G.bids[p]=v}
   const active=[0,1,2,3].filter(q=>!G.passed[q]);
   if(!G.high&&active.length===0){showMsg(X().allPass);save();render();timer=setTimeout(()=>{G.dealer=nx(G.dealer);deal()},delay('msg'));return}
   if(G.high&&(active.length===1||G.high.v===175)){finishBid();return}
@@ -380,7 +380,7 @@ function endHand(){
   G.totals=[G.totals[0]+r.d[0],G.totals[1]+r.d[1]];
   const end=check(G.totals[0],G.totals[1],s);
   G.result={...r,taken,ht,bidRaw:G.contract.raw,hakem:G.hakem,end};
-  G.log.push({r:G.round,hakem:G.hakem,bid:G.contract.raw,taken,d:r.d,sum:G.pts[0]+G.pts[1],full:!G.hands[0].length,claim:G.claimed?G.claimed.p:null});
+  G.log.push({r:G.round,hakem:G.hakem,bid:G.contract.raw,taken,d:r.d,sum:G.pts[0]+G.pts[1],full:!G.hands[0].length,seq:G.seq,claim:G.claimed?G.claimed.p:null});
   G.phase=end?'over':'hand';save();render();step();
 }
 function nextHand(){G.dealer=nx(G.dealer);deal()}
@@ -398,7 +398,14 @@ function bestSuit(cards){let b=0,bv=-1;for(let t=0;t<4;t++){const v=estimate(car
 function botBid(p){
   const {v}=bestSuit(G.hands[p]),mx=Math.min(165,5*Math.floor((v+BOFF)/5)),m=minNext(),pa=(p+2)%4;
   if(m>165){return v>=150&&m===170?170:null}
-  if(G.high&&G.high.seat===pa)return mx>=m+15?m:null;
+  if(G.high&&G.high.seat===pa){
+    // partner holds the bid: don't compete with them. Raise once only if clearly able to make it, or jump straight to Shelem.
+    if(v>=150&&m<=170)return 170;
+    if(!G.overP)G.overP=[false,false,false,false];
+    if(G.overP[p])return null;
+    if(mx>=m+20){G.overP[p]=true;return m}
+    return null
+  }
   return mx>=m?m:null
 }
 function botDiscard(p){
